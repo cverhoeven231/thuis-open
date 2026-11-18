@@ -243,6 +243,11 @@ overlapping. *Show* selects the culprit. The plan still saves.
 
 ### The data model
 
+Writing a plan by hand or with an AI agent instead of drawing it? The JSON
+Schema is [schema/plan.schema.json](schema/plan.schema.json), there are
+[example plans](../examples/plans), and `npm run thuis -- plan validate|preview|find-rooms|push`
+checks, draws and uploads a plan file: see [AI_SETUP.md](AI_SETUP.md#2-the-floor-plan).
+
 The plan is one JSON document, defined in
 [`packages/shared/src/plan.ts`](../packages/shared/src/plan.ts):
 

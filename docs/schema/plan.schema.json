@@ -1,0 +1,374 @@
+{
+  "$id": "https://github.com/ThomasGertenbach/thuis-open/blob/main/docs/schema/plan.schema.json",
+  "title": "Thuis Open floor plan",
+  "description": "A home as floors with walls (centre lines), openings and rooms, in metres. Also checked by the server: ids unique per floor, room ids unique in the whole home, every opening in an existing wall of its floor. Saved with PUT /api/plan.",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "version": {
+      "type": "number",
+      "const": 1
+    },
+    "northBearing": {
+      "type": "number",
+      "minimum": -360,
+      "maximum": 720,
+      "description": "Compass bearing of the plan's +y direction, degrees clockwise from north (0 = up is north, 90 = up is east). Used for sunlight in 3D."
+    },
+    "floors": {
+      "maxItems": 12,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+            "description": "Lower-case id: letters, digits, - and _ (max 64), starting with a letter or digit."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60,
+            "description": "Shown in the floor switcher, e.g. \"Ground floor\"."
+          },
+          "elevation": {
+            "type": "number",
+            "minimum": -50,
+            "maximum": 500,
+            "description": "Height of the floor surface above ground level, metres. A floor above another: below.elevation + below.height + 0.3 (the slab)."
+          },
+          "height": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 20,
+            "description": "Ceiling height, metres (typically 2.4–2.8)."
+          },
+          "walls": {
+            "maxItems": 1500,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+                  "description": "Lower-case id: letters, digits, - and _ (max 64), starting with a letter or digit."
+                },
+                "a": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "number",
+                      "minimum": -1000,
+                      "maximum": 1000
+                    },
+                    {
+                      "type": "number",
+                      "minimum": -1000,
+                      "maximum": 1000
+                    }
+                  ],
+                  "items": false,
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "description": "Start of the wall's centre line, metres."
+                },
+                "b": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "number",
+                      "minimum": -1000,
+                      "maximum": 1000
+                    },
+                    {
+                      "type": "number",
+                      "minimum": -1000,
+                      "maximum": 1000
+                    }
+                  ],
+                  "items": false,
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "description": "End of the wall's centre line, metres. Walls that meet share the exact same end point; a wall ending on the middle of another wall makes a T-junction."
+                },
+                "thickness": {
+                  "type": "number",
+                  "minimum": 0.02,
+                  "maximum": 2,
+                  "description": "Metres. Typical: 0.3 outside walls, 0.1 inside walls."
+                },
+                "height": {
+                  "description": "Metres above the floor; leave out to use the floor's ceiling height.",
+                  "type": "number",
+                  "minimum": 0.3,
+                  "maximum": 20
+                }
+              },
+              "required": [
+                "id",
+                "a",
+                "b",
+                "thickness"
+              ],
+              "description": "A straight wall, as its centre line."
+            }
+          },
+          "openings": {
+            "maxItems": 800,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+                  "description": "Lower-case id: letters, digits, - and _ (max 64), starting with a letter or digit."
+                },
+                "wallId": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+                  "description": "The wall it is in (same floor)."
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "door",
+                    "window",
+                    "opening",
+                    "slidingDoor"
+                  ],
+                  "description": "opening = a gap without a door leaf."
+                },
+                "offset": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 3000,
+                  "description": "Distance along the wall from wall.a to the CENTRE of the opening, metres. Kept inside the wall."
+                },
+                "width": {
+                  "type": "number",
+                  "minimum": 0.1,
+                  "maximum": 30,
+                  "description": "Metres. Typical: door 0.8–0.9, window 1.0–2.0, sliding door 2.0–3.0."
+                },
+                "sill": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 20,
+                  "description": "Bottom of the opening above the floor, metres: 0 for doors, about 0.9 for windows."
+                },
+                "head": {
+                  "type": "number",
+                  "minimum": 0.1,
+                  "maximum": 20,
+                  "description": "Top of the opening above the floor, metres: about 2.1 for doors, 2.2 for windows. Must be above sill."
+                },
+                "hinge": {
+                  "description": "Doors: the end of the gap the hinge is at, seen from wall.a towards wall.b.",
+                  "type": "string",
+                  "enum": [
+                    "start",
+                    "end"
+                  ]
+                },
+                "swing": {
+                  "description": "Doors: the side of the wall the door opens to, seen from wall.a towards wall.b.",
+                  "type": "string",
+                  "enum": [
+                    "left",
+                    "right"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "wallId",
+                "type",
+                "offset",
+                "width",
+                "sill",
+                "head"
+              ],
+              "description": "A door, window, plain opening or sliding door in a wall."
+            }
+          },
+          "rooms": {
+            "maxItems": 120,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+                  "description": "Stable room id, unique in the whole home: devices are mapped to it. Derive it from the name (\"Living room\" → \"living-room\") and keep it when renaming."
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 60,
+                  "description": "Shown in the app, in the household's language."
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "living",
+                    "kitchen",
+                    "dining",
+                    "bedroom",
+                    "kids",
+                    "office",
+                    "bathroom",
+                    "toilet",
+                    "hall",
+                    "stairs",
+                    "laundry",
+                    "storage",
+                    "garage",
+                    "outdoor",
+                    "other"
+                  ],
+                  "description": "Decides the icon, the floor look in 3D and which Home Assistant names suggest this room."
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "indoor",
+                    "outdoor"
+                  ],
+                  "description": "outdoor for a garden, balcony or terrace."
+                },
+                "polygon": {
+                  "maxItems": 256,
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "prefixItems": [
+                      {
+                        "type": "number",
+                        "minimum": -1000,
+                        "maximum": 1000
+                      },
+                      {
+                        "type": "number",
+                        "minimum": -1000,
+                        "maximum": 1000
+                      }
+                    ],
+                    "items": false,
+                    "minItems": 2,
+                    "maxItems": 2,
+                    "description": "[x, y] in metres. x to the right, y up (away from the viewer), as drawn in the editor."
+                  },
+                  "description": "Outline along the centre lines of the surrounding walls, metres, 3 or more corners (any winding). [] = not drawn yet: the room still works for devices, just not in 3D."
+                },
+                "floorStyle": {
+                  "description": "Floor look in 3D; leave out to follow the type.",
+                  "type": "string",
+                  "enum": [
+                    "dry",
+                    "wet",
+                    "utility",
+                    "outdoor"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "type",
+                "kind",
+                "polygon"
+              ],
+              "description": "A room: what devices are mapped to."
+            }
+          },
+          "background": {
+            "description": "Tracing image under this floor in the editor (set by the editor; leave out).",
+            "type": "object",
+            "properties": {
+              "imageId": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{16,64}$"
+              },
+              "width": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 20000
+              },
+              "height": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 20000
+              },
+              "scale": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 10
+              },
+              "origin": {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "type": "number",
+                    "minimum": -1000,
+                    "maximum": 1000
+                  },
+                  {
+                    "type": "number",
+                    "minimum": -1000,
+                    "maximum": 1000
+                  }
+                ],
+                "items": false,
+                "minItems": 2,
+                "maxItems": 2,
+                "description": "[x, y] in metres. x to the right, y up (away from the viewer), as drawn in the editor."
+              },
+              "rotation": {
+                "type": "number",
+                "minimum": -360,
+                "maximum": 360
+              },
+              "opacity": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "required": [
+              "imageId",
+              "width",
+              "height",
+              "scale",
+              "origin",
+              "rotation",
+              "opacity"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "elevation",
+          "height",
+          "walls",
+          "openings",
+          "rooms"
+        ]
+      },
+      "description": "Every floor; order doesn't matter (sorted by elevation)."
+    },
+    "updatedAt": {
+      "description": "Set by the server.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "version",
+    "northBearing",
+    "floors"
+  ]
+}

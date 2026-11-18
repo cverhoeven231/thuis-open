@@ -1,47 +1,53 @@
 import { z } from 'zod';
 import { PLAN_ID_PATTERN, PLAN_LIMITS, PLAN_VERSION, ROOM_TYPES, type HomePlan } from '@thuis/shared';
 
-const id = z.string().regex(PLAN_ID_PATTERN, 'invalid id');
+const id = z.string().regex(PLAN_ID_PATTERN, 'invalid id').describe('Lower-case id: letters, digits, - and _ (max 64), starting with a letter or digit.');
 const coord = z.number().finite().min(-PLAN_LIMITS.extent).max(PLAN_LIMITS.extent);
-const point = z.tuple([coord, coord]);
+const point = z.tuple([coord, coord]).describe('[x, y] in metres. x to the right, y up (away from the viewer), as drawn in the editor.');
 const name = z.string().trim().max(PLAN_LIMITS.nameLength);
 /** Rounded to the millimetre, so the stored file stays readable. */
 const mm = (n: number) => Math.round(n * 1000) / 1000;
 const roundPoint = ([x, y]: [number, number]): [number, number] => [mm(x), mm(y)];
 
-const wallSchema = z.object({
-  id,
-  a: point,
-  b: point,
-  thickness: z.number().finite().min(0.02).max(2),
-  height: z.number().finite().min(0.3).max(20).optional(),
-});
+const wallSchema = z
+  .object({
+    id,
+    a: point.describe('Start of the wall\'s centre line, metres.'),
+    b: point.describe('End of the wall\'s centre line, metres. Walls that meet share the exact same end point; a wall ending on the middle of another wall makes a T-junction.'),
+    thickness: z.number().finite().min(0.02).max(2).describe('Metres. Typical: 0.3 outside walls, 0.1 inside walls.'),
+    height: z.number().finite().min(0.3).max(20).optional().describe('Metres above the floor; leave out to use the floor\'s ceiling height.'),
+  })
+  .describe('A straight wall, as its centre line.');
 
 const openingSchema = z
   .object({
     id,
-    wallId: id,
-    type: z.enum(['door', 'window', 'opening', 'slidingDoor']),
-    offset: z.number().finite().min(0).max(PLAN_LIMITS.extent * 3),
-    width: z.number().finite().min(0.1).max(30),
-    sill: z.number().finite().min(0).max(20),
-    head: z.number().finite().min(0.1).max(20),
-    hinge: z.enum(['start', 'end']).optional(),
-    swing: z.enum(['left', 'right']).optional(),
+    wallId: id.describe('The wall it is in (same floor).'),
+    type: z.enum(['door', 'window', 'opening', 'slidingDoor']).describe('opening = a gap without a door leaf.'),
+    offset: z.number().finite().min(0).max(PLAN_LIMITS.extent * 3).describe('Distance along the wall from wall.a to the CENTRE of the opening, metres. Kept inside the wall.'),
+    width: z.number().finite().min(0.1).max(30).describe('Metres. Typical: door 0.8–0.9, window 1.0–2.0, sliding door 2.0–3.0.'),
+    sill: z.number().finite().min(0).max(20).describe('Bottom of the opening above the floor, metres: 0 for doors, about 0.9 for windows.'),
+    head: z.number().finite().min(0.1).max(20).describe('Top of the opening above the floor, metres: about 2.1 for doors, 2.2 for windows. Must be above sill.'),
+    hinge: z.enum(['start', 'end']).optional().describe('Doors: the end of the gap the hinge is at, seen from wall.a towards wall.b.'),
+    swing: z.enum(['left', 'right']).optional().describe('Doors: the side of the wall the door opens to, seen from wall.a towards wall.b.'),
   })
-  .refine((o) => o.head > o.sill, 'the top of an opening must be above its bottom');
+  .refine((o) => o.head > o.sill, 'the top of an opening must be above its bottom')
+  .describe('A door, window, plain opening or sliding door in a wall.');
 
-const roomSchema = z.object({
-  id,
-  name: name.min(1),
-  type: z.enum(ROOM_TYPES),
-  kind: z.enum(['indoor', 'outdoor']),
-  polygon: z
-    .array(point)
-    .max(PLAN_LIMITS.polygonPoints)
-    .refine((p) => p.length === 0 || p.length >= 3, 'a room outline needs at least three corners'),
-  floorStyle: z.enum(['dry', 'wet', 'utility', 'outdoor']).optional(),
-});
+const roomSchema = z
+  .object({
+    id: id.describe('Stable room id, unique in the whole home: devices are mapped to it. Derive it from the name ("Living room" → "living-room") and keep it when renaming.'),
+    name: name.min(1).describe('Shown in the app, in the household\'s language.'),
+    type: z.enum(ROOM_TYPES).describe('Decides the icon, the floor look in 3D and which Home Assistant names suggest this room.'),
+    kind: z.enum(['indoor', 'outdoor']).describe('outdoor for a garden, balcony or terrace.'),
+    polygon: z
+      .array(point)
+      .max(PLAN_LIMITS.polygonPoints)
+      .refine((p) => p.length === 0 || p.length >= 3, 'a room outline needs at least three corners')
+      .describe('Outline along the centre lines of the surrounding walls, metres, 3 or more corners (any winding). [] = not drawn yet: the room still works for devices, just not in 3D.'),
+    floorStyle: z.enum(['dry', 'wet', 'utility', 'outdoor']).optional().describe('Floor look in 3D; leave out to follow the type.'),
+  })
+  .describe('A room: what devices are mapped to.');
 
 const backgroundSchema = z.object({
   imageId: z.string().regex(/^[a-f0-9]{16,64}$/),
@@ -55,21 +61,21 @@ const backgroundSchema = z.object({
 
 const floorSchema = z.object({
   id,
-  name: name.min(1),
-  elevation: z.number().finite().min(-50).max(500),
-  height: z.number().finite().min(1).max(20),
+  name: name.min(1).describe('Shown in the floor switcher, e.g. "Ground floor".'),
+  elevation: z.number().finite().min(-50).max(500).describe('Height of the floor surface above ground level, metres. A floor above another: below.elevation + below.height + 0.3 (the slab).'),
+  height: z.number().finite().min(1).max(20).describe('Ceiling height, metres (typically 2.4–2.8).'),
   walls: z.array(wallSchema).max(PLAN_LIMITS.wallsPerFloor),
   openings: z.array(openingSchema).max(PLAN_LIMITS.openingsPerFloor),
   rooms: z.array(roomSchema).max(PLAN_LIMITS.roomsPerFloor),
-  background: backgroundSchema.optional(),
+  background: backgroundSchema.optional().describe('Tracing image under this floor in the editor (set by the editor; leave out).'),
 });
 
-const planSchema = z
+export const planSchema = z
   .object({
     version: z.literal(PLAN_VERSION),
-    northBearing: z.number().finite().min(-360).max(720),
-    floors: z.array(floorSchema).max(PLAN_LIMITS.floors),
-    updatedAt: z.string().optional(),
+    northBearing: z.number().finite().min(-360).max(720).describe('Compass bearing of the plan\'s +y direction, degrees clockwise from north (0 = up is north, 90 = up is east). Used for sunlight in 3D.'),
+    floors: z.array(floorSchema).max(PLAN_LIMITS.floors).describe('Every floor; order doesn\'t matter (sorted by elevation).'),
+    updatedAt: z.string().optional().describe('Set by the server.'),
   })
   .superRefine((plan, ctx) => {
     const floorIds = new Set<string>();
@@ -97,6 +103,17 @@ const planSchema = z
       });
     });
   });
+
+/** The plan as JSON Schema (draft 2020-12), for tools and AI agents that write plans. The cross-checks in superRefine (unique ids, openings in existing walls) are described, not encoded. */
+export function planJsonSchema(): Record<string, unknown> {
+  return {
+    $id: 'https://github.com/ThomasGertenbach/thuis-open/blob/main/docs/schema/plan.schema.json',
+    title: 'Thuis Open floor plan',
+    description:
+      'A home as floors with walls (centre lines), openings and rooms, in metres. Also checked by the server: ids unique per floor, room ids unique in the whole home, every opening in an existing wall of its floor. Saved with PUT /api/plan.',
+    ...z.toJSONSchema(planSchema, { io: 'input' }),
+  };
+}
 
 export type PlanValidation = { ok: true; plan: HomePlan } | { ok: false; errors: string[] };
 

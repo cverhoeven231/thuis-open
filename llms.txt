@@ -1,0 +1,26 @@
+# Thuis Open
+
+> A home control panel for Home Assistant with a 3D model of the home that the household draws itself. React PWA + Node/Fastify server; installs as a Home Assistant app (add-on); English and Dutch.
+
+Thuis Open shows and controls only the Home Assistant entities a household chooses, placed in the rooms of a floor plan they draw (walls, doors, windows, rooms, several floors). The plan and the device mapping are JSON documents on the server, so an agent can write and upload them with the `npm run thuis` command line tool.
+
+## For agents setting up a home
+
+- [AI setup runbook](docs/AI_SETUP.md): install, write and check a floor plan, choose devices, hand over
+- [Floor plan JSON Schema](docs/schema/plan.schema.json)
+- [Device mapping JSON Schema](docs/schema/mapping.schema.json)
+- [Example plans](examples/plans): studio, apartment, two-storey house
+- [Floor plan guide](docs/FLOOR_PLAN.md): the editor and the data model
+
+## For agents changing the code
+
+- [AGENTS.md](AGENTS.md): commands, map of the repository, rules that are easy to break
+- [Architecture](docs/ARCHITECTURE.md)
+- [Development](docs/SETUP.md)
+
+## Using it
+
+- [README](README.md)
+- [Installing and HTTPS](docs/DEPLOYMENT.md)
+- [Devices and Home Assistant](docs/HOME_ASSISTANT.md)
+- [Troubleshooting](docs/TROUBLESHOOTING.md)

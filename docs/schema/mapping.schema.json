@@ -1,0 +1,138 @@
+{
+  "$id": "https://github.com/ThomasGertenbach/thuis-open/blob/main/docs/schema/mapping.schema.json",
+  "title": "Thuis Open device mapping",
+  "description": "Which Home Assistant entities Thuis shows, with their role and room. Also checked by the server: each entity once, the role fits the entity's domain (see ROLE_DOMAINS), rooms exist in the floor plan, new entities exist in Home Assistant. Saved with PUT /api/mapping.",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "version": {
+      "type": "number",
+      "const": 1
+    },
+    "entities": {
+      "maxItems": 500,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "entityId": {
+            "type": "string",
+            "maxLength": 255,
+            "pattern": "^[a-z_]+\\.[a-z0-9_]+$",
+            "description": "Home Assistant entity id, e.g. light.kitchen_spots."
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "thermostat",
+              "temperature",
+              "humidity",
+              "battery",
+              "light",
+              "media_player",
+              "vacuum",
+              "vacuum_detail",
+              "vacuum_setting",
+              "map",
+              "scene",
+              "weather",
+              "train",
+              "calendar",
+              "shopping_list",
+              "automation"
+            ],
+            "description": "What Thuis uses it for; must fit the domain (thermostat → climate.*, temperature/humidity/battery/train/vacuum_detail → sensor.*, light → light.*, …)."
+          },
+          "room": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A room id from the floor plan, or null for the whole home (weather, calendars, shopping list, trains, rules)."
+          },
+          "label": {
+            "description": "Name in the app; leave out to use the Home Assistant name.",
+            "type": "string",
+            "maxLength": 60
+          },
+          "deviceId": {
+            "description": "Home Assistant device id; links batteries and vacuum details to their device. Copy it from the discovery suggestion.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "days": {
+            "description": "Trains: weekdays the route matters (1 = Monday … 7 = Sunday); leave out for every day.",
+            "maxItems": 7,
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 7
+            }
+          },
+          "color": {
+            "description": "Calendars: colour of their events, #rrggbb.",
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$"
+          },
+          "hideOnHome": {
+            "description": "Calendars: true keeps its events out of the home screen's agenda list.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "entityId",
+          "role",
+          "room"
+        ]
+      },
+      "description": "The approved entities: only these are shown and can be controlled."
+    },
+    "vacuumRooms": {
+      "maxItems": 1440,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "room": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+            "description": "A room id from the floor plan."
+          },
+          "areaId": {
+            "description": "Home Assistant area id the vacuum cleans for this room (vacuum.clean_area).",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "segmentId": {
+            "description": "The robot's own segment number for this room (Roborock).",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 60
+          }
+        },
+        "required": [
+          "room"
+        ]
+      }
+    },
+    "updatedAt": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "version",
+    "entities"
+  ]
+}

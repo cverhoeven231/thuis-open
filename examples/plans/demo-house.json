@@ -1,0 +1,649 @@
+{
+  "version": 1,
+  "northBearing": 180,
+  "updatedAt": "2026-01-01T00:00:00.000Z",
+  "floors": [
+    {
+      "id": "ground",
+      "name": "Ground floor",
+      "elevation": 0,
+      "height": 2.6,
+      "walls": [
+        {
+          "id": "gf-ext-s",
+          "a": [
+            0,
+            0
+          ],
+          "b": [
+            8,
+            0
+          ],
+          "thickness": 0.3
+        },
+        {
+          "id": "gf-ext-e",
+          "a": [
+            8,
+            0
+          ],
+          "b": [
+            8,
+            10
+          ],
+          "thickness": 0.3
+        },
+        {
+          "id": "gf-ext-n",
+          "a": [
+            8,
+            10
+          ],
+          "b": [
+            0,
+            10
+          ],
+          "thickness": 0.3
+        },
+        {
+          "id": "gf-ext-w",
+          "a": [
+            0,
+            10
+          ],
+          "b": [
+            0,
+            0
+          ],
+          "thickness": 0.3
+        },
+        {
+          "id": "gf-hall-kitchen",
+          "a": [
+            3,
+            0
+          ],
+          "b": [
+            3,
+            4.2
+          ],
+          "thickness": 0.1
+        },
+        {
+          "id": "gf-living-front",
+          "a": [
+            0,
+            4.2
+          ],
+          "b": [
+            5,
+            4.2
+          ],
+          "thickness": 0.1
+        },
+        {
+          "id": "gf-toilet-s",
+          "a": [
+            0,
+            2.8
+          ],
+          "b": [
+            1.2,
+            2.8
+          ],
+          "thickness": 0.1
+        },
+        {
+          "id": "gf-toilet-e",
+          "a": [
+            1.2,
+            2.8
+          ],
+          "b": [
+            1.2,
+            4.2
+          ],
+          "thickness": 0.1
+        }
+      ],
+      "openings": [
+        {
+          "id": "gf-front-door",
+          "wallId": "gf-ext-s",
+          "type": "door",
+          "offset": 1.5,
+          "width": 1,
+          "sill": 0,
+          "head": 2.2,
+          "hinge": "start",
+          "swing": "left"
+        },
+        {
+          "id": "gf-kitchen-window",
+          "wallId": "gf-ext-s",
+          "type": "window",
+          "offset": 5.5,
+          "width": 2.4,
+          "sill": 0.9,
+          "head": 2.2
+        },
+        {
+          "id": "gf-kitchen-side",
+          "wallId": "gf-ext-e",
+          "type": "window",
+          "offset": 2,
+          "width": 1.2,
+          "sill": 1,
+          "head": 2.2
+        },
+        {
+          "id": "gf-hall-kitchen-door",
+          "wallId": "gf-hall-kitchen",
+          "type": "door",
+          "offset": 3,
+          "width": 0.9,
+          "sill": 0,
+          "head": 2.1,
+          "hinge": "end",
+          "swing": "right"
+        },
+        {
+          "id": "gf-hall-living-door",
+          "wallId": "gf-living-front",
+          "type": "door",
+          "offset": 2.1,
+          "width": 0.9,
+          "sill": 0,
+          "head": 2.1,
+          "hinge": "start",
+          "swing": "left"
+        },
+        {
+          "id": "gf-toilet-door",
+          "wallId": "gf-toilet-e",
+          "type": "door",
+          "offset": 0.7,
+          "width": 0.7,
+          "sill": 0,
+          "head": 2.1,
+          "hinge": "start",
+          "swing": "right"
+        },
+        {
+          "id": "gf-garden-doors",
+          "wallId": "gf-ext-n",
+          "type": "slidingDoor",
+          "offset": 4,
+          "width": 3.2,
+          "sill": 0,
+          "head": 2.3
+        },
+        {
+          "id": "gf-living-east",
+          "wallId": "gf-ext-e",
+          "type": "window",
+          "offset": 7.2,
+          "width": 1.6,
+          "sill": 0.8,
+          "head": 2.2
+        },
+        {
+          "id": "gf-living-west",
+          "wallId": "gf-ext-w",
+          "type": "window",
+          "offset": 3,
+          "width": 1.4,
+          "sill": 0.8,
+          "head": 2.2
+        }
+      ],
+      "rooms": [
+        {
+          "id": "living",
+          "name": "Living room",
+          "type": "living",
+          "kind": "indoor",
+          "polygon": [
+            [
+              0,
+              4.2
+            ],
+            [
+              8,
+              4.2
+            ],
+            [
+              8,
+              10
+            ],
+            [
+              0,
+              10
+            ]
+          ]
+        },
+        {
+          "id": "kitchen",
+          "name": "Kitchen",
+          "type": "kitchen",
+          "kind": "indoor",
+          "polygon": [
+            [
+              3,
+              0
+            ],
+            [
+              8,
+              0
+            ],
+            [
+              8,
+              4.2
+            ],
+            [
+              3,
+              4.2
+            ]
+          ]
+        },
+        {
+          "id": "hall",
+          "name": "Hall",
+          "type": "hall",
+          "kind": "indoor",
+          "polygon": [
+            [
+              0,
+              0
+            ],
+            [
+              3,
+              0
+            ],
+            [
+              3,
+              4.2
+            ],
+            [
+              1.2,
+              4.2
+            ],
+            [
+              1.2,
+              2.8
+            ],
+            [
+              0,
+              2.8
+            ]
+          ]
+        },
+        {
+          "id": "toilet",
+          "name": "Toilet",
+          "type": "toilet",
+          "kind": "indoor",
+          "polygon": [
+            [
+              0,
+              2.8
+            ],
+            [
+              1.2,
+              2.8
+            ],
+            [
+              1.2,
+              4.2
+            ],
+            [
+              0,
+              4.2
+            ]
+          ]
+        },
+        {
+          "id": "garden",
+          "name": "Garden",
+          "type": "outdoor",
+          "kind": "outdoor",
+          "polygon": [
+            [
+              0,
+              10
+            ],
+            [
+              8,
+              10
+            ],
+            [
+              8,
+              14
+            ],
+            [
+              0,
+              14
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "first",
+      "name": "First floor",
+      "elevation": 2.9,
+      "height": 2.5,
+      "walls": [
+        {
+          "id": "ff-ext-s",
+          "a": [
+            0,
+            0
+          ],
+          "b": [
+            8,
+            0
+          ],
+          "thickness": 0.3
+        },
+        {
+          "id": "ff-ext-e",
+          "a": [
+            8,
+            0
+          ],
+          "b": [
+            8,
+            10
+          ],
+          "thickness": 0.3
+        },
+        {
+          "id": "ff-ext-n",
+          "a": [
+            8,
+            10
+          ],
+          "b": [
+            0,
+            10
+          ],
+          "thickness": 0.3
+        },
+        {
+          "id": "ff-ext-w",
+          "a": [
+            0,
+            10
+          ],
+          "b": [
+            0,
+            0
+          ],
+          "thickness": 0.3
+        },
+        {
+          "id": "ff-middle",
+          "a": [
+            3,
+            0
+          ],
+          "b": [
+            3,
+            10
+          ],
+          "thickness": 0.1
+        },
+        {
+          "id": "ff-bath-landing",
+          "a": [
+            0,
+            3.4
+          ],
+          "b": [
+            3,
+            3.4
+          ],
+          "thickness": 0.1
+        },
+        {
+          "id": "ff-landing-kids",
+          "a": [
+            0,
+            6.2
+          ],
+          "b": [
+            3,
+            6.2
+          ],
+          "thickness": 0.1
+        },
+        {
+          "id": "ff-office-bedroom",
+          "a": [
+            3,
+            4.6
+          ],
+          "b": [
+            8,
+            4.6
+          ],
+          "thickness": 0.1
+        }
+      ],
+      "openings": [
+        {
+          "id": "ff-bath-window",
+          "wallId": "ff-ext-s",
+          "type": "window",
+          "offset": 1.5,
+          "width": 1,
+          "sill": 1.3,
+          "head": 2.1
+        },
+        {
+          "id": "ff-office-window",
+          "wallId": "ff-ext-s",
+          "type": "window",
+          "offset": 5.5,
+          "width": 2.2,
+          "sill": 0.9,
+          "head": 2.1
+        },
+        {
+          "id": "ff-office-side",
+          "wallId": "ff-ext-e",
+          "type": "window",
+          "offset": 2.3,
+          "width": 1,
+          "sill": 0.9,
+          "head": 2.1
+        },
+        {
+          "id": "ff-bedroom-window",
+          "wallId": "ff-ext-n",
+          "type": "window",
+          "offset": 2.5,
+          "width": 2.2,
+          "sill": 0.9,
+          "head": 2.1
+        },
+        {
+          "id": "ff-kids-window",
+          "wallId": "ff-ext-n",
+          "type": "window",
+          "offset": 6.5,
+          "width": 1.4,
+          "sill": 0.9,
+          "head": 2.1
+        },
+        {
+          "id": "ff-bath-door",
+          "wallId": "ff-bath-landing",
+          "type": "door",
+          "offset": 2,
+          "width": 0.8,
+          "sill": 0,
+          "head": 2.1,
+          "hinge": "start",
+          "swing": "right"
+        },
+        {
+          "id": "ff-office-door",
+          "wallId": "ff-middle",
+          "type": "door",
+          "offset": 4,
+          "width": 0.8,
+          "sill": 0,
+          "head": 2.1,
+          "hinge": "start",
+          "swing": "right"
+        },
+        {
+          "id": "ff-bedroom-door",
+          "wallId": "ff-middle",
+          "type": "door",
+          "offset": 5.4,
+          "width": 0.8,
+          "sill": 0,
+          "head": 2.1,
+          "hinge": "end",
+          "swing": "right"
+        },
+        {
+          "id": "ff-kids-door",
+          "wallId": "ff-landing-kids",
+          "type": "door",
+          "offset": 2,
+          "width": 0.8,
+          "sill": 0,
+          "head": 2.1,
+          "hinge": "start",
+          "swing": "left"
+        }
+      ],
+      "rooms": [
+        {
+          "id": "bathroom",
+          "name": "Bathroom",
+          "type": "bathroom",
+          "kind": "indoor",
+          "polygon": [
+            [
+              0,
+              0
+            ],
+            [
+              3,
+              0
+            ],
+            [
+              3,
+              3.4
+            ],
+            [
+              0,
+              3.4
+            ]
+          ]
+        },
+        {
+          "id": "landing",
+          "name": "Landing",
+          "type": "hall",
+          "kind": "indoor",
+          "polygon": [
+            [
+              0,
+              3.4
+            ],
+            [
+              3,
+              3.4
+            ],
+            [
+              3,
+              6.2
+            ],
+            [
+              0,
+              6.2
+            ]
+          ]
+        },
+        {
+          "id": "kids-room",
+          "name": "Kids room",
+          "type": "kids",
+          "kind": "indoor",
+          "polygon": [
+            [
+              0,
+              6.2
+            ],
+            [
+              3,
+              6.2
+            ],
+            [
+              3,
+              10
+            ],
+            [
+              0,
+              10
+            ]
+          ]
+        },
+        {
+          "id": "office",
+          "name": "Office",
+          "type": "office",
+          "kind": "indoor",
+          "polygon": [
+            [
+              3,
+              0
+            ],
+            [
+              8,
+              0
+            ],
+            [
+              8,
+              4.6
+            ],
+            [
+              3,
+              4.6
+            ]
+          ]
+        },
+        {
+          "id": "bedroom",
+          "name": "Bedroom",
+          "type": "bedroom",
+          "kind": "indoor",
+          "polygon": [
+            [
+              3,
+              4.6
+            ],
+            [
+              8,
+              4.6
+            ],
+            [
+              8,
+              10
+            ],
+            [
+              3,
+              10
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

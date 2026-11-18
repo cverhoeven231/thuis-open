@@ -17,8 +17,9 @@
     "build": "npm run build -w apps/web && npm run build -w apps/server",
     "start": "node apps/server/dist/server.mjs",
     "test": "npm run test -w apps/server && npm run test -w apps/web",
-    "typecheck": "npm run typecheck -w packages/shared && npm run typecheck -w apps/server && npm run typecheck -w apps/web",
+    "typecheck": "npm run typecheck -w packages/shared && npm run typecheck -w apps/server && npm run typecheck -w apps/web && tsc -p tsconfig.scripts.json",
     "addon": "node scripts/build-addon.mjs",
-    "cert": "node scripts/make-cert.mjs"
+    "cert": "node scripts/make-cert.mjs",
+    "thuis": "tsx scripts/thuis.ts"
   }
 }

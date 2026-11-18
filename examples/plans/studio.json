@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "northBearing": 0,
+  "floors": [
+    {
+      "id": "ground",
+      "name": "Ground floor",
+      "elevation": 0,
+      "height": 2.6,
+      "walls": [
+        { "id": "ext-front", "a": [0, 0], "b": [7, 0], "thickness": 0.3 },
+        { "id": "ext-east", "a": [7, 0], "b": [7, 4], "thickness": 0.3 },
+        { "id": "ext-back", "a": [7, 4], "b": [0, 4], "thickness": 0.3 },
+        { "id": "ext-west", "a": [0, 4], "b": [0, 0], "thickness": 0.3 },
+        { "id": "inner", "a": [4.5, 0], "b": [4.5, 4], "thickness": 0.1 },
+        { "id": "bathroom-bedroom", "a": [4.5, 1.8], "b": [7, 1.8], "thickness": 0.1 }
+      ],
+      "openings": [
+        { "id": "front-door", "wallId": "ext-front", "type": "door", "offset": 1.0, "width": 0.9, "sill": 0, "head": 2.1, "hinge": "start", "swing": "left" },
+        { "id": "front-window", "wallId": "ext-front", "type": "window", "offset": 3.0, "width": 1.6, "sill": 0.9, "head": 2.2 },
+        { "id": "bedroom-window", "wallId": "ext-back", "type": "window", "offset": 1.25, "width": 1.2, "sill": 0.9, "head": 2.2 },
+        { "id": "living-window", "wallId": "ext-back", "type": "window", "offset": 4.75, "width": 2.0, "sill": 0.6, "head": 2.2 },
+        { "id": "bathroom-door", "wallId": "inner", "type": "door", "offset": 0.9, "width": 0.75, "sill": 0, "head": 2.1, "hinge": "start", "swing": "right" },
+        { "id": "bedroom-door", "wallId": "inner", "type": "door", "offset": 3.0, "width": 0.8, "sill": 0, "head": 2.1, "hinge": "end", "swing": "right" }
+      ],
+      "rooms": [
+        { "id": "living", "name": "Living room", "type": "living", "kind": "indoor", "polygon": [[0, 0], [4.5, 0], [4.5, 4], [0, 4]] },
+        { "id": "bathroom", "name": "Bathroom", "type": "bathroom", "kind": "indoor", "polygon": [[4.5, 0], [7, 0], [7, 1.8], [4.5, 1.8]] },
+        { "id": "bedroom", "name": "Bedroom", "type": "bedroom", "kind": "indoor", "polygon": [[4.5, 1.8], [7, 1.8], [7, 4], [4.5, 4]] }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "northBearing": 90,
+  "floors": [
+    {
+      "id": "apartment",
+      "name": "Apartment",
+      "elevation": 9,
+      "height": 2.6,
+      "walls": [
+        { "id": "ext-front", "a": [0, 0], "b": [9, 0], "thickness": 0.3 },
+        { "id": "ext-east", "a": [9, 0], "b": [9, 7.5], "thickness": 0.3 },
+        { "id": "ext-back", "a": [9, 7.5], "b": [0, 7.5], "thickness": 0.3 },
+        { "id": "ext-west", "a": [0, 7.5], "b": [0, 0], "thickness": 0.3 },
+        { "id": "kitchen-hall", "a": [3, 0], "b": [3, 3.2], "thickness": 0.1 },
+        { "id": "middle", "a": [0, 3.2], "b": [9, 3.2], "thickness": 0.1 },
+        { "id": "living-bedroom", "a": [5.5, 3.2], "b": [5.5, 7.5], "thickness": 0.1 },
+        { "id": "hall-bathroom", "a": [5.5, 0], "b": [5.5, 2.2], "thickness": 0.1 },
+        { "id": "corridor", "a": [5.5, 2.2], "b": [9, 2.2], "thickness": 0.1 },
+        { "id": "bathroom-office", "a": [7.2, 0], "b": [7.2, 2.2], "thickness": 0.1 }
+      ],
+      "openings": [
+        { "id": "front-door", "wallId": "ext-front", "type": "door", "offset": 4.25, "width": 1.0, "sill": 0, "head": 2.2, "hinge": "start", "swing": "left" },
+        { "id": "kitchen-window", "wallId": "ext-front", "type": "window", "offset": 1.5, "width": 1.6, "sill": 0.9, "head": 2.2 },
+        { "id": "bathroom-window", "wallId": "ext-front", "type": "window", "offset": 6.35, "width": 0.8, "sill": 1.4, "head": 2.1 },
+        { "id": "office-window", "wallId": "ext-front", "type": "window", "offset": 8.1, "width": 1.2, "sill": 0.9, "head": 2.2 },
+        { "id": "bedroom-window", "wallId": "ext-back", "type": "window", "offset": 1.75, "width": 1.8, "sill": 0.9, "head": 2.2 },
+        { "id": "living-window", "wallId": "ext-back", "type": "window", "offset": 4.25, "width": 1.2, "sill": 0.9, "head": 2.2 },
+        { "id": "balcony-doors", "wallId": "ext-back", "type": "slidingDoor", "offset": 6.5, "width": 2.4, "sill": 0, "head": 2.3 },
+        { "id": "living-side-window", "wallId": "ext-west", "type": "window", "offset": 2.2, "width": 1.4, "sill": 0.9, "head": 2.2 },
+        { "id": "bedroom-side-window", "wallId": "ext-east", "type": "window", "offset": 5.4, "width": 1.4, "sill": 0.9, "head": 2.2 },
+        { "id": "kitchen-door", "wallId": "kitchen-hall", "type": "door", "offset": 1.8, "width": 0.85, "sill": 0, "head": 2.1, "hinge": "start", "swing": "left" },
+        { "id": "kitchen-living", "wallId": "middle", "type": "opening", "offset": 1.5, "width": 1.2, "sill": 0, "head": 2.1 },
+        { "id": "hall-living", "wallId": "middle", "type": "opening", "offset": 4.25, "width": 1.4, "sill": 0, "head": 2.1 },
+        { "id": "bedroom-door", "wallId": "middle", "type": "door", "offset": 7.6, "width": 0.85, "sill": 0, "head": 2.1, "hinge": "end", "swing": "left" },
+        { "id": "bathroom-door", "wallId": "corridor", "type": "door", "offset": 0.85, "width": 0.8, "sill": 0, "head": 2.1, "hinge": "start", "swing": "right" },
+        { "id": "office-door", "wallId": "corridor", "type": "door", "offset": 2.6, "width": 0.8, "sill": 0, "head": 2.1, "hinge": "end", "swing": "right" }
+      ],
+      "rooms": [
+        { "id": "living", "name": "Living room", "type": "living", "kind": "indoor", "polygon": [[0, 3.2], [5.5, 3.2], [5.5, 7.5], [0, 7.5]] },
+        { "id": "kitchen", "name": "Kitchen", "type": "kitchen", "kind": "indoor", "polygon": [[0, 0], [3, 0], [3, 3.2], [0, 3.2]] },
+        { "id": "hall", "name": "Hall", "type": "hall", "kind": "indoor", "polygon": [[3, 0], [5.5, 0], [5.5, 2.2], [9, 2.2], [9, 3.2], [3, 3.2]] },
+        { "id": "bathroom", "name": "Bathroom", "type": "bathroom", "kind": "indoor", "polygon": [[5.5, 0], [7.2, 0], [7.2, 2.2], [5.5, 2.2]] },
+        { "id": "office", "name": "Office", "type": "office", "kind": "indoor", "polygon": [[7.2, 0], [9, 0], [9, 2.2], [7.2, 2.2]] },
+        { "id": "bedroom", "name": "Bedroom", "type": "bedroom", "kind": "indoor", "polygon": [[5.5, 3.2], [9, 3.2], [9, 7.5], [5.5, 7.5]] },
+        { "id": "balcony", "name": "Balcony", "type": "outdoor", "kind": "outdoor", "polygon": [[0, 7.5], [4, 7.5], [4, 9], [0, 9]] }
+      ]
+    }
+  ]
+}

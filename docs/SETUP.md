@@ -66,6 +66,7 @@ Other scripts:
 | Command | |
 | --- | --- |
 | `npm run addon` | Builds the Home Assistant app folder `deploy/ha-addon/thuis_open/app` (see [DEPLOYMENT.md](DEPLOYMENT.md#building-it-yourself)) |
+| `npm run thuis -- --help` | The command line tool: check, preview and upload floor plans, choose devices (see [AI_SETUP.md](AI_SETUP.md)) |
 | `npm run cert -- --ip <address>` | A local certificate authority and server certificate for HTTPS (see [DEPLOYMENT.md](DEPLOYMENT.md#https)) |
 
 ## Screenshots

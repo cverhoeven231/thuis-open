@@ -8,3 +8,8 @@ data/
 coverage/
 /deploy/ha-addon/thuis_open/app/
 /apps/web/dev-dist/
+# A home's own files made with `npm run thuis` (keep them out of the repository)
+/plan*.json
+/mapping*.json
+/plan*.png
+/plan*.svg

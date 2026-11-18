@@ -100,10 +100,20 @@ Details, HTTPS and updates: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 More about devices and integrations: [docs/HOME_ASSISTANT.md](docs/HOME_ASSISTANT.md).
 
+### With an AI agent
+
+An agent with a terminal (Claude Code, Codex, Cursor, …) can do most of the
+setup for you: install it, turn a description or a drawing of your home into a
+floor plan, and choose your devices. Point it at
+[docs/AI_SETUP.md](docs/AI_SETUP.md); it uses `npm run thuis`, a command line
+tool that checks, previews and uploads plans and device mappings with the same
+rules as the app. Agents changing the code start at [AGENTS.md](AGENTS.md).
+
 ## Documentation
 
 | | |
 | --- | --- |
+| [docs/AI_SETUP.md](docs/AI_SETUP.md) | Setting up a home with an AI agent (or from a terminal): `npm run thuis`, the plan and mapping formats, examples |
 | [docs/FLOOR_PLAN.md](docs/FLOOR_PLAN.md) | Drawing your home: tools, snapping, rooms, floors, tracing, shortcuts, and the data model |
 | [docs/HOME_ASSISTANT.md](docs/HOME_ASSISTANT.md) | Choosing devices, what each kind of device needs and shows, integrations |
 | [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | Installing, configuration, HTTPS, the app on a tablet or phone, updates, remote access |
