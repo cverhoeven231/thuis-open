@@ -1,0 +1,72 @@
+// Namespace 'app' (English, the source language). Owner: i18n-A.
+export default {
+  name: 'Thuis Open',
+  /** Settings → About: what the app is, in one line. */
+  tagline: 'A calm control panel for your home, on top of Home Assistant: for a tablet on the wall, your phone and your computer.',
+  boot: {
+    noConnection: 'No connection to Thuis',
+    loadFailed: 'Loading failed.',
+    note: "Controls only work while connected; commands aren't kept for later. Thuis keeps trying automatically.",
+  },
+  login: {
+    lead: 'Enter the access code to pair this device. You stay signed in after that.',
+    code: 'Access code',
+    deviceName: 'Name of this device',
+    browser: 'Browser',
+    submit: 'Pair',
+    checking: 'Checking…',
+    tooMany: { one: 'Too many attempts. Try again in {count} minute.', other: 'Too many attempts. Try again in {count} minutes.' },
+    wrongCode: 'Wrong access code.',
+    hint: "You'll find the code in the configuration of the Thuis add-on in Home Assistant.",
+  },
+  update: {
+    available: "There's a new version of Thuis.",
+    update: 'Update',
+    later: 'Later',
+  },
+  connection: {
+    noConnection: 'No connection',
+    serverUnreachable: "Can't reach the server",
+    connecting: 'Connecting…',
+    demoDetail: 'Simulated devices',
+    connected: 'Connected',
+    haVersion: 'Home Assistant {version}',
+    haConnecting: 'Connecting to Home Assistant…',
+    demoFault: 'Demo: fault',
+    haUnreachable: "Can't reach Home Assistant",
+    authFailed: 'Access denied',
+    authFailedDetail: "Home Assistant doesn't accept the token",
+    unconfigured: 'Not set up',
+    unconfiguredDetail: "Home Assistant isn't linked yet",
+    pillLabel: 'Connection: {status}. Open settings.',
+    remote: 'Remote',
+    remoteLabel: "Remote: you're controlling your home from outside. More information.",
+    stale: 'Last known values ({since}). Controls are off until the connection is back.',
+  },
+  nav: {
+    main: 'Main menu',
+    overview: 'Overview',
+    lights: 'Lights',
+    climate: 'Climate',
+    music: 'Music',
+    vacuum: 'Vacuum',
+    insights: 'Insights',
+    settings: 'Settings',
+  },
+  controls: 'Controls',
+  sheet: {
+    weather: 'Weather',
+  },
+  sync: {
+    pending: 'Being applied',
+    confirmed: 'Confirmed',
+  },
+  battery: 'Battery {level}%',
+  /** Toasts after a command; {label} names the device, e.g. "Ceiling light". */
+  command: {
+    notChanged: '{label}: not changed',
+    failed: "{label}: didn't work",
+    notConfirmed: '{labels}: not confirmed',
+    notConfirmedDetail: 'Home Assistant reports a different value. The actual state is shown again.',
+  },
+};

@@ -1,0 +1,42 @@
+import common from './common';
+import app from './app';
+import settings from './settings';
+import insights from './insights';
+import errors from './errors';
+import time from './time';
+import overview from './overview';
+import room from './room';
+import lights from './lights';
+import climate from './climate';
+import music from './music';
+import vacuum from './vacuum';
+import weather from './weather';
+import calendar from './calendar';
+import shopping from './shopping';
+import trains from './trains';
+import scene from './scene';
+import planner from './planner';
+import setup from './setup';
+
+/** Every namespace; add new ones here and in ../nl/index.ts. */
+export const en = {
+  common,
+  app,
+  settings,
+  insights,
+  errors,
+  time,
+  overview,
+  room,
+  lights,
+  climate,
+  music,
+  vacuum,
+  weather,
+  calendar,
+  shopping,
+  trains,
+  scene,
+  planner,
+  setup,
+};

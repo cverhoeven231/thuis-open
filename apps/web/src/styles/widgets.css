@@ -1,0 +1,1551 @@
+/* ==========================================================================
+   Home screen widgets: separate glass cards floating over the 3D view.
+   ========================================================================== */
+
+:root {
+  --widget-bg: var(--glass-chrome);
+  --widget-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 14px 34px -14px rgba(0, 0, 0, 0.18);
+  --widget-radius: 24px;
+}
+
+:root[data-theme='dark'] {
+  --widget-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 14px 34px -14px rgba(0, 0, 0, 0.6);
+}
+
+/* The panel's own glass steps aside for the widgets (a fade, not a jump). */
+.panel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--glass);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+  box-shadow: var(--glass-rim), var(--glass-shadow);
+  transition: opacity var(--t-slow) var(--ease-out);
+}
+
+.panel--widgets::before {
+  opacity: 0;
+}
+
+.panel--widgets {
+  overflow: visible;
+}
+
+/* Room to let the widgets' shadows breathe without being clipped by the scroll box. */
+.panel--widgets .panel__scroll {
+  margin: 0 -22px;
+  padding: 0 22px 28px;
+}
+
+/*
+ * On the iPad the home screen scrolls all the way to the screen's top and
+ * bottom edge, not to a line short of it, and blurs softly there where there's
+ * more to scroll to (.panel__edge, the layers of a progressive blur). No mask
+ * on the list itself: that would take the frosted glass off the widgets.
+ */
+.shell--wide .panel--widgets .panel__scroll {
+  height: calc(100% + var(--safe-top) + var(--safe-bottom) + 2 * var(--gap));
+  margin-top: calc(-1 * (var(--safe-top) + var(--gap)));
+  padding-top: calc(var(--safe-top) + var(--gap));
+  padding-bottom: calc(var(--safe-bottom) + var(--gap) + 28px);
+}
+
+.panel__edge {
+  display: none;
+}
+
+.panel--widgets .panel__edge {
+  position: absolute;
+  z-index: 2;
+  left: -22px;
+  right: -22px;
+  display: block;
+  pointer-events: none;
+}
+
+/* Three layers, each blurring more and covering less, towards the edge. */
+.panel__edge i {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity var(--t-med) var(--ease-out);
+}
+
+.panel__edge i:nth-child(1) {
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+}
+
+.panel__edge i:nth-child(2) {
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.panel__edge i:nth-child(3) {
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+.panel__edge--bottom i:nth-child(1) {
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 35%);
+  mask-image: linear-gradient(to bottom, transparent, #000 35%);
+}
+
+.panel__edge--bottom i:nth-child(2) {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 30%, #000 65%);
+  mask-image: linear-gradient(to bottom, transparent 30%, #000 65%);
+}
+
+.panel__edge--bottom i:nth-child(3) {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 60%, #000);
+  mask-image: linear-gradient(to bottom, transparent 60%, #000);
+}
+
+.panel__edge--top i:nth-child(1) {
+  -webkit-mask-image: linear-gradient(to top, transparent, #000 35%);
+  mask-image: linear-gradient(to top, transparent, #000 35%);
+}
+
+.panel__edge--top i:nth-child(2) {
+  -webkit-mask-image: linear-gradient(to top, transparent 30%, #000 65%);
+  mask-image: linear-gradient(to top, transparent 30%, #000 65%);
+}
+
+.panel__edge--top i:nth-child(3) {
+  -webkit-mask-image: linear-gradient(to top, transparent 60%, #000);
+  mask-image: linear-gradient(to top, transparent 60%, #000);
+}
+
+.panel:has(> .panel__scroll[data-more-below]) .panel__edge--bottom i,
+.panel:has(> .panel__scroll[data-more-above]) .panel__edge--top i {
+  opacity: 1;
+}
+
+/* iPad landscape: from the screen's edges inwards. */
+.shell--wide .panel__edge--top {
+  top: calc(-1 * (var(--safe-top) + var(--gap)));
+  height: calc(var(--safe-top) + var(--gap) + 30px);
+}
+
+.shell--wide .panel__edge--bottom {
+  bottom: calc(-1 * (var(--safe-bottom) + var(--gap)));
+  height: calc(var(--safe-bottom) + var(--gap) + 64px);
+}
+
+/* iPad portrait: the sheet's top edge is in the middle of the screen; the bottom is under the tab bar. */
+.shell--tablet-portrait .panel__edge--top {
+  top: -18px;
+  height: 56px;
+}
+
+.shell--tablet-portrait .panel__edge--bottom {
+  bottom: 0;
+  height: calc(var(--safe-bottom) + 150px);
+}
+
+/* The phone scrolls the page itself, which ends at the screen's edge already. */
+.shell--phone .panel__edge {
+  display: none;
+}
+
+/* While arranging, the bar at the bottom stays crisp. */
+.panel:has(.home-edit-bar) .panel__edge--bottom i {
+  opacity: 0;
+}
+
+.shell--tablet-portrait .panel--widgets .panel__scroll {
+  padding: 4px 22px calc(var(--safe-bottom) + 110px);
+}
+
+.shell--phone .panel--widgets .panel__scroll {
+  margin: 0;
+  padding: 0 10px calc(var(--safe-bottom) + 100px);
+}
+
+.widgets {
+  container: widgets / inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.widget {
+  position: relative;
+  display: block;
+  width: 100%;
+  border: 0;
+  border-radius: var(--widget-radius);
+  padding: 18px 20px;
+  background: var(--widget-bg);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+  box-shadow: var(--glass-rim), var(--widget-shadow);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+button.widget {
+  cursor: pointer;
+  transition: transform var(--t-press) var(--ease-out);
+}
+
+button.widget:active {
+  transform: scale(0.985);
+}
+
+button.widget:focus-visible {
+  outline: none;
+  box-shadow: var(--glass-rim), var(--widget-shadow), var(--ring);
+}
+
+.widget__title {
+  margin: 0 0 10px;
+  font-size: 16px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.widget__chevron {
+  flex: none;
+  color: var(--ink-3);
+}
+
+.widget__icon-tile {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 15px;
+  background: var(--surface-sunken);
+  color: var(--ink);
+}
+
+.widget--notice,
+.widget--row {
+  padding: 4px;
+}
+
+.widget--row .quick-row {
+  min-height: 64px;
+}
+
+/* --- clock and weather ------------------------------------------------------ */
+
+.widget--clock {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 24px 16px 20px;
+}
+
+.clock {
+  min-width: 0;
+}
+
+.clock__date {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+
+.clock__time {
+  margin: 2px 0 4px -3px;
+  font-family: var(--font-rounded);
+  font-size: 64px;
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+}
+
+.clock__condition {
+  font-size: 15px;
+  color: var(--ink-2);
+}
+
+.clock__weather {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+}
+
+.clock__temp {
+  font-family: var(--font-rounded);
+  font-size: 40px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+.weather-icon.tone-sun {
+  color: var(--light);
+}
+
+.weather-icon.tone-wet {
+  color: var(--cool);
+}
+
+.weather-icon.tone-neutral {
+  color: var(--ink-2);
+}
+
+/* --- indoor climate ------------------------------------------------------------ */
+
+.widget--indoor {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px 12px 12px;
+}
+
+.indoor__main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.indoor__label {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.indoor__value {
+  font-family: var(--font-rounded);
+  font-size: 32px;
+  line-height: 1.1;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+}
+
+.indoor__facts {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.indoor__fact {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.indoor__fact.tone-humid svg {
+  color: var(--humid);
+}
+
+.indoor__fact.tone-heat {
+  color: var(--heat);
+}
+
+/* --- quick actions ------------------------------------------------------------- */
+
+.widget--quick {
+  container: quick / inline-size;
+  padding: 14px 14px 14px;
+}
+
+.widget--quick .widget__title {
+  padding-left: 4px;
+}
+
+.quick-tiles {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
+  gap: 8px;
+}
+
+.quick-tiles[data-count='3'] {
+  --cols: 3;
+}
+
+.quick-tiles[data-count='2'] {
+  --cols: 2;
+}
+
+.quick-tiles[data-count='1'] {
+  --cols: 1;
+}
+
+@container quick (max-width: 360px) {
+  .quick-tiles[data-count='4'] {
+    --cols: 2;
+  }
+}
+
+.quick-tile {
+  --tone: var(--ink-2);
+  --soft: var(--surface-sunken);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 90px;
+  padding: 12px 6px 10px;
+  border: 0;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--soft) 55%, transparent);
+  color: var(--ink);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    background-color var(--t-med) var(--ease-out),
+    transform var(--t-press) var(--ease-out);
+}
+
+.quick-tile.is-active {
+  background: var(--soft);
+}
+
+.quick-tile:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.quick-tile:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.quick-tile:focus-visible {
+  outline: none;
+  box-shadow: var(--ring);
+}
+
+.quick-tile.tone-light {
+  --tone: var(--light);
+  --soft: var(--light-soft);
+}
+
+.quick-tile.tone-heat {
+  --tone: var(--heat);
+  --soft: var(--heat-soft);
+}
+
+.quick-tile.tone-music {
+  --tone: var(--music);
+  --soft: var(--music-soft);
+}
+
+.quick-tile.tone-scene {
+  --tone: var(--cool);
+  --soft: var(--cool-soft);
+}
+
+.quick-tile__icon {
+  margin-bottom: 6px;
+  color: var(--tone);
+}
+
+.quick-tile.is-pending .quick-tile__icon {
+  animation: tile-pending 1s var(--ease-in-out) infinite alternate;
+}
+
+@keyframes tile-pending {
+  to {
+    opacity: 0.35;
+  }
+}
+
+.quick-tile__title {
+  max-width: 100%;
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.2;
+}
+
+.quick-tile__status {
+  max-width: 100%;
+  margin-top: 2px;
+  overflow: hidden;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ink-2);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.quick-tile.is-active .quick-tile__status {
+  color: color-mix(in srgb, var(--tone) 80%, var(--ink));
+}
+
+.quick-scenes {
+  overflow: hidden;
+}
+
+.quick-scenes__inner {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 4px 2px;
+}
+
+.quick-scenes__room {
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.widget--calendar {
+  padding: 14px 12px 12px;
+}
+
+.widget--calendar .widget__title {
+  padding-left: 6px;
+}
+
+.month {
+  display: grid;
+  gap: 2px;
+}
+
+.month__row {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  justify-items: center;
+}
+
+.month__weekday {
+  padding-bottom: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-3);
+}
+
+.month__day {
+  display: grid;
+  place-items: center;
+  width: min(30px, 100%);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.month__day.is-outside {
+  color: var(--ink-3);
+  opacity: 0.55;
+}
+
+.month__day.is-today {
+  background: var(--ink);
+  color: var(--ink-inverse);
+  font-weight: 700;
+}
+
+/* With calendars, a day is a button that opens its events; a dot per calendar with events that day. */
+button.month__day {
+  position: relative;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 13.5px;
+  cursor: pointer;
+}
+
+button.month__day.is-today {
+  background: var(--ink);
+  color: var(--ink-inverse);
+}
+
+button.month__day:focus-visible {
+  outline: none;
+  box-shadow: var(--ring);
+}
+
+.month__dots {
+  position: absolute;
+  bottom: 1px;
+  left: 50%;
+  display: flex;
+  gap: 2px;
+  transform: translateX(-50%);
+}
+
+.month__dots span {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+}
+
+.month__day.is-today .month__dots {
+  bottom: 3px;
+}
+
+.widget--rooms {
+  container: rooms / inline-size;
+  padding: 14px 8px 6px;
+}
+
+.widget--rooms .widget__title {
+  padding-left: 10px;
+}
+
+.rooms {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rooms__row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 40px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--t-fast) var(--ease-out);
+}
+
+.rooms__row:active {
+  background: var(--surface-press);
+}
+
+.rooms__row:focus-visible {
+  outline: none;
+  box-shadow: var(--ring);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .rooms__row:hover {
+    background: var(--surface-sunken);
+  }
+}
+
+.rooms__icon {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: var(--surface-sunken);
+  color: var(--ink-2);
+  transition:
+    background-color var(--t-med) var(--ease-out),
+    color var(--t-med) var(--ease-out);
+}
+
+.rooms__icon.is-lit {
+  background: var(--light-soft);
+  color: color-mix(in srgb, var(--light) 75%, var(--ink));
+}
+
+.rooms__badge {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  display: grid;
+  place-items: center;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: var(--heat);
+  color: #fff;
+  box-shadow: 0 0 0 2px var(--widget-bg);
+}
+
+.rooms__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 14.5px;
+  font-weight: 550;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.rooms__warn {
+  flex: none;
+  color: var(--warn);
+}
+
+.rooms__temp {
+  flex: none;
+  font-size: 14.5px;
+  font-weight: 600;
+}
+
+.rooms__chevron {
+  flex: none;
+  color: var(--ink-3);
+}
+
+@container rooms (max-width: 215px) {
+  .rooms__chevron {
+    display: none;
+  }
+}
+
+.widgets__demo {
+  padding: 0 8px;
+  font-size: 12.5px;
+  color: var(--ink-3);
+}
+
+.widgets__demo b {
+  color: var(--demo);
+  font-weight: 600;
+}
+
+/* --- layouts ----------------------------------------------------------------------- */
+
+.shell--phone .clock__time {
+  font-size: 60px;
+}
+
+.shell--phone .widget--clock {
+  padding: 16px 20px 18px 18px;
+}
+
+/* --- trains (NS routes) ----------------------------------------------------- */
+
+.trains__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.trains__updated {
+  font-size: 12.5px;
+  color: var(--ink-3);
+}
+
+.trains {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.trains > li + li {
+  border-top: 1px solid var(--hairline);
+}
+
+.train {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 0;
+}
+
+.train__time {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 60px;
+}
+
+.train__departure {
+  font-size: 24px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.train__departure.is-cancelled {
+  color: var(--ink-3);
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+}
+
+.train--late .train__departure {
+  color: var(--warn);
+}
+
+.train__planned {
+  font-size: 12.5px;
+  color: var(--ink-3);
+}
+
+.train__body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.train__route {
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.train__facts,
+.train__next {
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.train__platform-changed {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-right: 6px;
+  color: var(--warn);
+  font-weight: 650;
+}
+
+.train__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: var(--r-pill);
+  background: var(--surface-sunken);
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.train--ok .train__status {
+  background: color-mix(in srgb, var(--ok) 13%, transparent);
+  color: var(--ok);
+}
+
+.train--late .train__status,
+.train--notice .train__status {
+  background: color-mix(in srgb, var(--warn) 15%, transparent);
+  color: var(--warn);
+}
+
+.train--cancelled .train__status {
+  background: color-mix(in srgb, var(--danger) 14%, transparent);
+  color: var(--danger);
+}
+
+.trains__origin {
+  font-weight: 500;
+  color: var(--ink-2);
+}
+
+/* --- agenda ----------------------------------------------------------------------- */
+
+.widget--agenda {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* The whole agenda opens the big one: an invisible button over the card. */
+.widget__cover {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  cursor: pointer;
+}
+
+.widget__cover:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+
+.widget--agenda__chevron {
+  position: absolute;
+  top: 20px;
+  right: 18px;
+  color: var(--ink-3);
+}
+
+.agenda__day {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.agenda__day-title {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.agenda__day-title span {
+  color: var(--ink-3);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.agenda {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.agenda__item {
+  display: grid;
+  grid-template-columns: 4px 92px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 4px 0;
+}
+
+.agenda__bar {
+  align-self: stretch;
+  border-radius: 2px;
+  background: var(--ink-3);
+}
+
+.agenda__time {
+  color: var(--ink-2);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.agenda__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.agenda__text strong {
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.agenda__text span {
+  overflow: hidden;
+  color: var(--ink-3);
+  font-size: 12.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.agenda__empty {
+  margin: 0;
+  color: var(--ink-3);
+  font-size: 13.5px;
+}
+
+.agenda--day {
+  padding: 6px 14px;
+  border-radius: var(--r-lg);
+  background: var(--surface-raised);
+  box-shadow: var(--tile-rim), var(--shadow-1);
+}
+
+.agenda--day .agenda__item + .agenda__item {
+  border-top: 1px solid var(--hairline);
+}
+
+/* --- shopping list ----------------------------------------------------------------- */
+
+.widget--shopping {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.shopping__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.shopping__head .widget__title {
+  margin: 0;
+}
+
+.shopping__count {
+  color: var(--ink-3);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.shopping__add {
+  display: flex;
+  gap: 8px;
+}
+
+.shopping__input {
+  flex: 1;
+  min-width: 0;
+  height: 46px;
+  padding: 0 14px;
+  border: 1px solid var(--hairline-strong);
+  border-radius: 14px;
+  background: var(--surface-raised);
+  box-shadow: var(--tile-rim);
+  /* 16px or more, or iOS zooms in on focus. */
+  font-size: 16px;
+  transition: border-color var(--t-fast), box-shadow var(--t-fast) var(--ease-out);
+}
+
+.shopping__input::placeholder {
+  color: var(--ink-3);
+}
+
+.shopping__input:focus {
+  outline: none;
+  border-color: color-mix(in srgb, var(--ink) 30%, transparent);
+  box-shadow: var(--tile-rim), 0 0 0 3px color-mix(in srgb, var(--ink) 10%, transparent);
+}
+
+.shopping__input:disabled {
+  opacity: 0.55;
+}
+
+.shopping__add-button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  transition: transform var(--t-press) var(--ease-out), opacity var(--t-fast);
+}
+
+.shopping__add-button:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+.shopping__add-button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.shopping {
+  margin: -4px -8px;
+  padding: 0;
+  list-style: none;
+}
+
+/* Clipped, so a row can fold away (the height animates as it enters and leaves). */
+.shopping > li {
+  overflow: hidden;
+}
+
+/* Hairlines between items, starting where the text does (as in Reminders). */
+.shopping > li + li::before {
+  content: '';
+  display: block;
+  height: 1px;
+  margin: 0 8px 0 44px;
+  background: var(--hairline);
+}
+
+.shopping__item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  text-align: left;
+  font-size: 15.5px;
+  font-weight: 560;
+  transition: background-color var(--t-med) var(--ease-out);
+}
+
+.shopping__item:focus-visible {
+  outline: none;
+  box-shadow: inset var(--ring);
+}
+
+.shopping__item:disabled {
+  cursor: default;
+}
+
+.shopping__check {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1.75px solid color-mix(in srgb, var(--ink-3) 60%, transparent);
+  border-radius: 50%;
+  color: transparent;
+  transition: background-color var(--t-fast), border-color var(--t-fast), color var(--t-fast), transform var(--t-press) var(--ease-out);
+}
+
+.shopping__item:active:not(:disabled) .shopping__check {
+  transform: scale(0.88);
+}
+
+.shopping__item:disabled .shopping__check {
+  opacity: 0.5;
+}
+
+.shopping__item.is-done .shopping__check {
+  border-color: var(--ok);
+  background: var(--ok);
+  color: #fff;
+}
+
+.shopping__text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  transition: color var(--t-fast), opacity var(--t-fast);
+}
+
+.shopping__item.is-done .shopping__text {
+  color: var(--ink-3);
+  text-decoration: line-through;
+  text-decoration-thickness: 1.5px;
+}
+
+/* On its way to Home Assistant. */
+.shopping__item.is-pending:not(.is-done) .shopping__text {
+  opacity: 0.55;
+}
+
+/* Typed something that was already on the list: that item lights up. */
+.shopping__item.is-flash {
+  animation: shopping-flash 1.2s var(--ease-out);
+}
+
+@keyframes shopping-flash {
+  0%,
+  40% {
+    background: color-mix(in srgb, var(--warn) 16%, transparent);
+  }
+}
+
+.shopping__empty {
+  margin: 0;
+  color: var(--ink-3);
+  font-size: 13.5px;
+}
+
+.shopping__bought {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.shopping__bought-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.shopping__bought-head h3 {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.shopping__clear {
+  margin: -4px -8px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--ink-3);
+  font-size: 13px;
+  font-weight: 600;
+  transition: background-color var(--t-fast), color var(--t-fast);
+}
+
+.shopping__clear.is-confirming {
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
+  color: var(--danger);
+}
+
+.shopping__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.shopping__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 34px;
+  padding: 0 12px 0 9px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--surface-sunken);
+  font-size: 14px;
+  font-weight: 600;
+  transition: transform var(--t-press) var(--ease-out);
+}
+
+.shopping__chip svg {
+  color: var(--ink-3);
+}
+
+.shopping__chip:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.shopping__chip:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.shopping__chip--more {
+  padding: 0 12px;
+  color: var(--ink-2);
+}
+
+/* --- the arrangeable grid ------------------------------------------------------------ */
+
+/* Two columns; a half-width widget fills a gap left by a wider one further down. */
+.home-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-flow: row dense;
+  gap: 10px;
+}
+
+.widget-slot {
+  position: relative;
+  container: slot / inline-size;
+  min-width: 0;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  transition: scale var(--t-press) var(--ease-out);
+}
+
+/* The card's glass is its own layer, so it can grow and shrink while its content keeps its size. */
+.widget-slot__card {
+  height: 100%;
+  border-radius: var(--widget-radius);
+  overflow: hidden;
+  background: var(--widget-bg);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+  box-shadow: var(--glass-rim), var(--widget-shadow);
+  transition: box-shadow var(--t-med) var(--ease-out);
+}
+
+.widget-slot--full {
+  grid-column: 1 / -1;
+}
+
+.widget-slot__body {
+  height: 100%;
+}
+
+.widget-slot .widget {
+  height: 100%;
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+
+.widget-slot button.widget:active {
+  transform: none;
+}
+
+.widget-slot:has(button.widget:active, .widget__cover:active) {
+  scale: 0.985;
+}
+
+/* A widget with nothing to show takes no room… */
+.widget-slot:not(:has(.widget)) {
+  display: none;
+}
+
+/* …except while arranging: then it's an outline with its name, so it can be placed. */
+.home-grid.is-editing .widget-slot:not(:has(.widget)) {
+  display: block;
+}
+
+.home-grid.is-editing .widget-slot:not(:has(.widget)) .widget-slot__card {
+  min-height: 84px;
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: inset 0 0 0 1.5px var(--hairline-strong);
+}
+
+.widget-slot__placeholder {
+  display: none;
+  height: 100%;
+  min-height: 84px;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  padding: 14px 20px;
+  color: var(--ink-3);
+  font-size: 13px;
+}
+
+.widget-slot__placeholder strong {
+  color: var(--ink-2);
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.widget-slot__body:not(:has(.widget)) .widget-slot__placeholder {
+  display: flex;
+}
+
+/* Arranging: a layer over the widget catches the touches (nothing inside reacts), and everything jiggles. */
+.widget-slot__shield {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+@keyframes widget-jiggle {
+  0% {
+    rotate: -0.45deg;
+  }
+  50% {
+    rotate: 0.45deg;
+  }
+  100% {
+    rotate: -0.45deg;
+  }
+}
+
+.home-grid.is-editing .widget-slot:not(.is-dragging) {
+  animation: widget-jiggle 0.34s ease-in-out infinite;
+  animation-delay: var(--jiggle-delay, 0s);
+}
+
+.home-grid.is-still .widget-slot {
+  animation: none !important;
+}
+
+.widget-slot.is-dragging {
+  z-index: 10;
+  scale: 1.035;
+  cursor: grabbing;
+}
+
+.widget-slot.is-dragging .widget-slot__card {
+  box-shadow:
+    var(--glass-rim),
+    0 22px 44px -14px rgba(0, 0, 0, 0.38);
+}
+
+.widget-slot.is-dragging .widget-slot__shield {
+  cursor: grabbing;
+}
+
+/* Just outside the card's corner, as on an iPhone. */
+.widget-slot__remove {
+  position: absolute;
+  z-index: 5;
+  top: -7px;
+  left: -7px;
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: var(--ink-2);
+  color: var(--surface-solid);
+  box-shadow: 0 2px 8px -2px rgba(0, 0, 0, 0.3);
+  cursor: pointer;
+}
+
+/* The corner to pull: a quarter ring, like the resize corner on an iPhone widget. */
+.widget-slot__resize {
+  position: absolute;
+  z-index: 5;
+  right: 0;
+  bottom: 0;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  padding: 0;
+  background: none;
+  cursor: nwse-resize;
+  touch-action: none;
+}
+
+.widget-slot__resize::after {
+  content: '';
+  position: absolute;
+  right: 9px;
+  bottom: 9px;
+  width: 16px;
+  height: 16px;
+  border-right: 3.5px solid var(--ink-2);
+  border-bottom: 3.5px solid var(--ink-2);
+  border-bottom-right-radius: 14px;
+}
+
+/* Below the widgets, held at the bottom of the screen: showing it shifts nothing under your finger. */
+.home-edit-bar {
+  position: sticky;
+  bottom: 12px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 8px 8px 12px;
+  border-radius: var(--r-pill);
+  background: var(--glass-thick);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+  box-shadow: var(--glass-rim), var(--widget-shadow);
+}
+
+.home-edit-bar__hidden {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.home-edit-bar__hint {
+  color: var(--ink-3);
+  font-size: 12.5px;
+  line-height: 1.3;
+}
+
+.home-edit-bar__add,
+.home-edit-bar__reset {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 34px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--surface-sunken);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.home-edit-bar__reset:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.shell--phone .home-edit-bar,
+.shell--tablet-portrait .home-edit-bar {
+  bottom: calc(var(--safe-bottom) + 96px);
+}
+
+.home-edit-bar__done {
+  flex: none;
+  height: 34px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--accent);
+  color: var(--accent-ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-grid.is-editing .widget-slot {
+    animation: none;
+  }
+}
+
+/* --- widgets at half width ----------------------------------------------------------- */
+
+@container slot (max-width: 300px) {
+  .widget-slot .widget--clock {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 14px 16px;
+  }
+  .widget-slot .clock__time {
+    font-size: 46px;
+  }
+  .widget-slot .clock__weather .weather-icon {
+    width: 30px;
+    height: 30px;
+  }
+  .widget-slot .clock__temp {
+    font-size: 26px;
+  }
+
+  .widget-slot .widget--indoor {
+    flex-wrap: wrap;
+    align-content: center;
+  }
+
+  .widget-slot .train__facts,
+  .widget-slot .train__next {
+    display: none;
+  }
+  .widget-slot .trains__updated {
+    display: none;
+  }
+
+  .widget-slot .agenda__item {
+    grid-template-columns: 4px 44px minmax(0, 1fr);
+    gap: 8px;
+  }
+  .widget-slot .agenda__time-rest,
+  .widget-slot .agenda__text span {
+    display: none;
+  }
+}

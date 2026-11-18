@@ -1,0 +1,31 @@
+// Namespace 'trains' (English, the source language). Owner: i18n-B.
+export default {
+  title: 'Trains',
+  fromStation: 'from {station}',
+  status: {
+    onTime: 'On time',
+    late: '+{minutes} min',
+    cancelled: 'Cancelled',
+    unavailable: 'Not available',
+    noTrain: 'No train found',
+    alternativeTransport: 'Replacement transport',
+    disruption: 'Disruption',
+    maintenance: 'Engineering works',
+    changeNoticed: 'Changed',
+    uncertain: 'Uncertain',
+    notPossible: 'Not possible',
+    transferNotPossible: 'Connection not possible',
+    additional: 'Extra train',
+  },
+  platform: 'Platform {platform}',
+  platformChanged: 'Platform {platform} (was {planned})',
+  arrival: 'arrives {time}',
+  transfers: { one: '1 transfer', other: '{count} transfers' },
+  next: 'Then {time}',
+  spoken: {
+    departure: 'departs {time}',
+    planned: 'planned {time}',
+    platformChanged: 'platform changed to {platform}',
+    next: 'then {time}',
+  },
+};

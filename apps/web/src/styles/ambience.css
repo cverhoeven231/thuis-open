@@ -1,0 +1,339 @@
+/* ==========================================================================
+   Ambience: the sky behind the 3D home and the weather in front of it.
+   Only hints: the colours stay close to the neutral theme.
+   ========================================================================== */
+
+/* Registered, so the colours cross-fade when the sky changes instead of jumping. */
+@property --sky-top {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --sky-bottom {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --sky-glow {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --sky-glow-opacity {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+@property --sky-stars {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+@property --sky-glow-x {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 50%;
+}
+@property --sky-glow-y {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 0%;
+}
+
+.sky {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(to bottom, var(--sky-top), var(--sky-bottom));
+  transition:
+    --sky-top 3s var(--ease-in-out),
+    --sky-bottom 3s var(--ease-in-out),
+    --sky-glow 3s var(--ease-in-out),
+    --sky-glow-opacity 3s var(--ease-in-out),
+    --sky-stars 3s var(--ease-in-out),
+    --sky-glow-x 3s var(--ease-in-out),
+    --sky-glow-y 3s var(--ease-in-out);
+}
+
+.sky__glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(65% 60% at var(--sky-glow-x) var(--sky-glow-y), var(--sky-glow), transparent 72%);
+  opacity: var(--sky-glow-opacity);
+}
+
+.sky__stars {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  border-radius: 50%;
+  background: transparent;
+  opacity: var(--sky-stars);
+}
+
+/* Procedural clouds (CloudLayer), drawn at a fraction of the resolution and scaled up. Wider and taller than the
+   screen, so the parallax shift as the camera turns never shows an edge. */
+.sky__clouds {
+  position: absolute;
+  left: -20%;
+  top: -6%;
+  width: 140%;
+  height: 112%;
+  will-change: transform;
+}
+
+/* --- weather in front of the model (free area only) ----------------------- */
+
+.weather-fx {
+  position: absolute;
+  overflow: hidden;
+  pointer-events: none;
+  /* Fade out at the edges of the free area instead of a hard border. */
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent);
+  --tilt: calc(var(--wind) * 18deg);
+  --drift: calc(var(--wind) * -38vh);
+  --drop: rgba(84, 96, 112, 0.55);
+  --flake: #ffffff;
+  --flake-edge: rgba(0, 0, 0, 0.14);
+  --flash: rgba(255, 255, 255, 1);
+}
+
+:root[data-theme='dark'] .weather-fx {
+  --drop: rgba(200, 212, 228, 0.3);
+  --flake: rgba(235, 240, 248, 0.9);
+  --flake-edge: transparent;
+  --flash: rgba(200, 212, 255, 1);
+}
+
+.weather-fx__haze {
+  position: absolute;
+  inset: 0;
+  /* A veil over the whole model, thicker towards the bottom (the building disappears into it). */
+  background: linear-gradient(to top, var(--haze) 0%, color-mix(in srgb, var(--haze) 70%, transparent) 45%, color-mix(in srgb, var(--haze) 45%, transparent) 100%);
+  transition: opacity 3s var(--ease-in-out);
+}
+
+/* Cloud shadows drifting slowly across the model on partly cloudy days. */
+.weather-fx__shadows {
+  position: absolute;
+  inset: 0;
+  mix-blend-mode: multiply;
+  transition: opacity 3s var(--ease-in-out);
+}
+
+.weather-fx__shadows i {
+  position: absolute;
+  top: 10%;
+  left: 0;
+  width: 60vw;
+  height: 40vw;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(40, 52, 72, 1), rgba(40, 52, 72, 0.5) 55%, transparent);
+  animation: fx-cloud-shadow 95s linear infinite;
+  will-change: transform;
+}
+
+.weather-fx__shadows i + i {
+  top: 45%;
+  width: 46vw;
+  height: 30vw;
+  animation-duration: 130s;
+  animation-delay: -70s;
+}
+
+@keyframes fx-cloud-shadow {
+  from {
+    transform: translate3d(-65vw, -6vh, 0);
+  }
+  to {
+    transform: translate3d(110vw, 8vh, 0);
+  }
+}
+
+.weather-fx__rain i,
+.weather-fx__snow i {
+  position: absolute;
+  top: -12%;
+  display: block;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+.weather-fx__rain i {
+  width: 1px;
+  border-radius: 1px;
+  background: linear-gradient(to bottom, transparent, var(--drop));
+  transform: rotate(var(--tilt));
+  animation-name: fx-rain;
+}
+
+@keyframes fx-rain {
+  from {
+    transform: translate3d(0, 0, 0) rotate(var(--tilt));
+  }
+  to {
+    transform: translate3d(var(--drift), 118vh, 0) rotate(var(--tilt));
+  }
+}
+
+.weather-fx__snow i {
+  top: -4%;
+  border-radius: 50%;
+  background: var(--flake);
+  box-shadow: 0 0 0 0.5px var(--flake-edge);
+  animation-name: fx-snow;
+}
+
+@keyframes fx-snow {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  25% {
+    transform: translate3d(12px, 27vh, 0);
+  }
+  50% {
+    transform: translate3d(0, 54vh, 0);
+  }
+  75% {
+    transform: translate3d(-12px, 81vh, 0);
+  }
+  100% {
+    transform: translate3d(0, 108vh, 0);
+  }
+}
+
+.weather-fx__flash {
+  position: absolute;
+  inset: 0;
+  background: var(--flash);
+  opacity: 0;
+  animation: fx-flash 900ms var(--ease-out) both;
+}
+
+@keyframes fx-flash {
+  0% {
+    opacity: 0;
+  }
+  6% {
+    opacity: 0.14;
+  }
+  16% {
+    opacity: 0;
+  }
+  24% {
+    opacity: 0.08;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* --- "Omgeving testen" ------------------------------------------------------------ */
+
+.sky-lab {
+  position: fixed;
+  z-index: 35;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0 0 0 0;
+  padding: 16px 16px 16px;
+  border-radius: var(--widget-radius, 24px);
+  background: var(--glass-thick);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+  box-shadow: var(--glass-rim), var(--glass-shadow);
+}
+
+.sky-lab__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sky-lab__title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 650;
+}
+
+.sky-lab__sub {
+  margin-top: 2px;
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+
+.sky-lab__row {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-top: 2px;
+}
+
+.sky-lab__label {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.sky-lab__time {
+  font-family: var(--font-rounded);
+  font-size: 22px;
+  font-weight: 650;
+}
+
+.sky-lab__sun {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 12.5px;
+  color: var(--ink-2);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* The time is shown above the slider; the track is today's sky, so no text on it. */
+.sky-lab__slider .pill-slider__content {
+  visibility: hidden;
+}
+
+.sky-lab__actions {
+  display: flex;
+  gap: 8px;
+}
+
+/* Tapping the weather next to the clock opens the panel. */
+button.clock__weather {
+  border: 0;
+  padding: 4px 6px;
+  margin: -4px -6px;
+  border-radius: 16px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: transform var(--t-press) var(--ease-out);
+}
+
+button.clock__weather:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+button.clock__weather:disabled {
+  cursor: default;
+}
+
+button.clock__weather:focus-visible {
+  outline: none;
+  box-shadow: var(--ring);
+}
+
+.shell--phone .sky-lab {
+  margin-left: 0;
+}

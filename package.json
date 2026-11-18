@@ -1,0 +1,24 @@
+{
+  "name": "thuis-open",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Thuis Open \u2014 a calm home control panel for Home Assistant, with a 3D floor plan you draw yourself",
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=20.11"
+  },
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "demo": "node scripts/dev.mjs --demo",
+    "build": "npm run build -w apps/web && npm run build -w apps/server",
+    "start": "node apps/server/dist/server.mjs",
+    "test": "npm run test -w apps/server && npm run test -w apps/web",
+    "typecheck": "npm run typecheck -w packages/shared && npm run typecheck -w apps/server && npm run typecheck -w apps/web",
+    "addon": "node scripts/build-addon.mjs",
+    "cert": "node scripts/make-cert.mjs"
+  }
+}

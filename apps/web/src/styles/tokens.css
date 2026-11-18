@@ -1,0 +1,255 @@
+/*
+ * Thuis design tokens.
+ * Pure neutrals (white/grey/black, no tint), ink as the primary action colour,
+ * and a few functional accents: amber for light, terracotta for heating,
+ * mist blue for humidity, sage for the vacuum.
+ */
+
+:root {
+  color-scheme: light;
+
+  --font-text: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
+  --font-rounded: ui-rounded, 'SF Pro Rounded', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', system-ui, sans-serif;
+
+  /* surfaces */
+  --bg: #eeeef1;
+  --bg-gradient: radial-gradient(120% 90% at 35% 30%, #fbfbfc 0%, #eeeef1 55%, #e2e2e7 100%);
+  --surface: rgba(250, 250, 252, 0.62);
+  --surface-solid: #ffffff;
+  --surface-raised: rgba(255, 255, 255, 0.62);
+  --surface-sunken: rgba(0, 0, 0, 0.05);
+  --surface-hover: rgba(0, 0, 0, 0.04);
+  --surface-press: rgba(0, 0, 0, 0.08);
+  --scrim: rgba(0, 0, 0, 0.18);
+
+  /* glass (visionOS-like frosted material over the 3D view) */
+  --glass: rgba(246, 246, 249, 0.4);
+  --glass-thick: rgba(244, 244, 247, 0.72);
+  --glass-chrome: rgba(250, 250, 252, 0.58);
+  --glass-filter: blur(36px) saturate(180%);
+  --glass-filter-thin: blur(20px) saturate(170%);
+  --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.85), inset 0 0 0 1px rgba(255, 255, 255, 0.45);
+  --glass-shadow: 0 24px 60px -18px rgba(0, 0, 0, 0.22), 0 8px 22px -12px rgba(0, 0, 0, 0.14);
+  --tile-rim: inset 0 1px 0 rgba(255, 255, 255, 0.75);
+  --selected: rgba(255, 255, 255, 0.92);
+
+  /* ink */
+  --ink: #1d1d1f;
+  --ink-2: #48484d;
+  --ink-3: #636368;
+  --ink-inverse: #ffffff;
+  --hairline: rgba(0, 0, 0, 0.08);
+  --hairline-strong: rgba(0, 0, 0, 0.14);
+
+  /* accents */
+  --accent: #1d1d1f;
+  --accent-ink: #ffffff;
+  --light: #e3a03c;
+  --light-soft: #f7ead3;
+  --light-glow: rgba(240, 177, 80, 0.45);
+  --heat: #c0512a;
+  --heat-soft: #f6dfd5;
+  --cool: #4a7585;
+  --cool-soft: #dde8ec;
+  --humid: #4a7585;
+  --sage: #52725a;
+  --sage-soft: #dfe8e1;
+  --music: #5f5580;
+  --music-soft: #e7e4ef;
+
+  /* states */
+  --ok: #3f7a4c;
+  --warn: #93620a;
+  --warn-soft: #f6ebd2;
+  --danger: #a8371f;
+  --danger-soft: #f6dcd6;
+  --demo: #6b4ca8;
+  /* Used from outside the home network (Tailscale): a calm blue, distinct from demo. */
+  --remote: #2563a8;
+  --demo-soft: #ece6f6;
+
+  /* charts (Inzicht): categorical slots in fixed order, validated for colour
+     blindness on this surface; a gray for context series (outside); a
+     one-hue blue ramp for magnitude (heatmaps), light = little */
+  --viz-1: #2a78d6;
+  --viz-2: #eb6834;
+  --viz-3: #1baf7a;
+  --viz-4: #eda100;
+  --viz-5: #e87ba4;
+  --viz-6: #008300;
+  --viz-7: #6250d6;
+  --viz-8: #e34948;
+  --viz-context: #8e8e93;
+  --viz-grid: rgba(0, 0, 0, 0.07);
+  --viz-axis: rgba(0, 0, 0, 0.22);
+  --viz-surface: #f8f8fa;
+  --seq-0: rgba(0, 0, 0, 0.04);
+  --seq-1: #cde2fb;
+  --seq-2: #9ec5f4;
+  --seq-3: #6da7ec;
+  --seq-4: #3987e5;
+  --seq-5: #256abf;
+  --seq-6: #104281;
+
+  /* depth */
+  --shadow-1: 0 1px 1px rgba(0, 0, 0, 0.04), 0 1px 3px rgba(0, 0, 0, 0.06);
+  --shadow-2: 0 1px 2px rgba(0, 0, 0, 0.05), 0 8px 24px -6px rgba(0, 0, 0, 0.12);
+  --shadow-3: 0 2px 6px rgba(0, 0, 0, 0.06), 0 24px 56px -12px rgba(0, 0, 0, 0.22);
+  --ring: 0 0 0 3px rgba(29, 29, 31, 0.5);
+
+  /* shape */
+  --r-xs: 8px;
+  --r-sm: 12px;
+  --r-md: 16px;
+  --r-lg: 22px;
+  --r-xl: 30px;
+  --r-pill: 999px;
+
+  /* spacing (4pt grid) */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 20px;
+  --s-6: 24px;
+  --s-7: 32px;
+  --s-8: 40px;
+  --s-9: 56px;
+
+  /* touch */
+  --hit: 44px;
+  --hit-lg: 56px;
+
+  /* motion (Emil Kowalski's curves, see .claude/skills): enter/exit ease-out,
+     on-screen movement ease-in-out, sheets/drawers ease-drawer; UI stays <= 300 ms */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --t-press: 160ms;
+  --t-fast: 140ms;
+  --t-med: 200ms;
+  --t-slow: 300ms;
+
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+}
+
+/* Dark theme: true black for evenings on the wall. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #000000;
+  --bg-gradient: radial-gradient(120% 90% at 35% 30%, #1a1a1d 0%, #0a0a0b 55%, #000000 100%);
+  --surface: rgba(44, 44, 48, 0.55);
+  --surface-solid: #1c1c1e;
+  --surface-raised: rgba(255, 255, 255, 0.07);
+  --surface-sunken: rgba(0, 0, 0, 0.28);
+  --surface-hover: rgba(255, 255, 255, 0.05);
+  --surface-press: rgba(255, 255, 255, 0.09);
+  --scrim: rgba(0, 0, 0, 0.45);
+
+  --glass: rgba(38, 38, 42, 0.42);
+  --glass-thick: rgba(28, 28, 31, 0.74);
+  --glass-chrome: rgba(46, 46, 50, 0.55);
+  --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+  --glass-shadow: 0 24px 60px -18px rgba(0, 0, 0, 0.7), 0 8px 22px -12px rgba(0, 0, 0, 0.5);
+  --tile-rim: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  --selected: rgba(255, 255, 255, 0.2);
+
+  --ink: #f5f5f7;
+  --ink-2: #aeaeb2;
+  --ink-3: #8e8e93;
+  --ink-inverse: #1d1d1f;
+  --hairline: rgba(255, 255, 255, 0.08);
+  --hairline-strong: rgba(255, 255, 255, 0.14);
+
+  --accent: #f5f5f7;
+  --accent-ink: #1d1d1f;
+  --light: #f0b15a;
+  --light-soft: #3d3122;
+  --light-glow: rgba(240, 177, 80, 0.35);
+  --heat: #ec7a4f;
+  --heat-soft: #3f261d;
+  --cool: #86afbd;
+  --cool-soft: #1f2d32;
+  --humid: #86afbd;
+  --sage: #93b297;
+  --sage-soft: #222c25;
+  --music: #a596c4;
+  --music-soft: #2a2634;
+  --ok: #78b585;
+  --warn: #e1a948;
+  --warn-soft: #362b1c;
+  --danger: #ec6f5a;
+  --danger-soft: #3d201b;
+  --demo: #b29be0;
+  --remote: #8ab8ec;
+  --demo-soft: #2a233b;
+
+  --viz-1: #3987e5;
+  --viz-2: #d95926;
+  --viz-3: #199e70;
+  --viz-4: #c98500;
+  --viz-5: #d55181;
+  --viz-6: #008300;
+  --viz-7: #9085e9;
+  --viz-8: #e66767;
+  --viz-context: #8e8e93;
+  --viz-grid: rgba(255, 255, 255, 0.07);
+  --viz-axis: rgba(255, 255, 255, 0.22);
+  --viz-surface: #232326;
+  --seq-0: rgba(255, 255, 255, 0.05);
+  --seq-1: #184f95;
+  --seq-2: #1c5cab;
+  --seq-3: #256abf;
+  --seq-4: #3987e5;
+  --seq-5: #6da7ec;
+  --seq-6: #b7d3f6;
+
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-2: 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 28px -8px rgba(0, 0, 0, 0.6);
+  --shadow-3: 0 2px 6px rgba(0, 0, 0, 0.4), 0 28px 60px -12px rgba(0, 0, 0, 0.7);
+  --ring: 0 0 0 3px rgba(245, 245, 247, 0.55);
+}
+
+/* Reduce transparency: frosted surfaces become solid. */
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --glass: #f2f2f5;
+    --glass-thick: #f2f2f5;
+    --glass-chrome: #f7f7f9;
+    --surface: #ffffff;
+    --surface-raised: #ffffff;
+    --glass-filter: none;
+    --glass-filter-thin: none;
+  }
+  :root[data-theme='dark'] {
+    --glass: #1c1c1e;
+    --glass-thick: #1c1c1e;
+    --glass-chrome: #232326;
+    --surface: #2c2c2e;
+    --surface-raised: #2c2c2e;
+  }
+}
+
+/* Increase contrast: near-solid surfaces with a defined edge. */
+@media (prefers-contrast: more) {
+  :root {
+    --glass: rgba(248, 248, 250, 0.94);
+    --glass-thick: rgba(248, 248, 250, 0.96);
+    --glass-chrome: rgba(250, 250, 252, 0.96);
+    --surface-raised: #ffffff;
+    --glass-rim: inset 0 0 0 1px rgba(0, 0, 0, 0.35);
+    --hairline: rgba(0, 0, 0, 0.25);
+  }
+  :root[data-theme='dark'] {
+    --glass: rgba(24, 24, 26, 0.95);
+    --glass-thick: rgba(24, 24, 26, 0.96);
+    --glass-chrome: rgba(30, 30, 33, 0.96);
+    --surface-raised: #2c2c2e;
+    --glass-rim: inset 0 0 0 1px rgba(255, 255, 255, 0.4);
+    --hairline: rgba(255, 255, 255, 0.3);
+  }
+}

@@ -1,0 +1,35 @@
+configuration:
+  passcode:
+    name: Passcode
+    description: Code used to pair a tablet, phone or browser with Thuis (at least 6 characters).
+  mode:
+    name: Mode
+    description: "live: real devices through Home Assistant. demo: simulated devices, nothing is controlled."
+  ssl:
+    name: HTTPS
+    description: Serve Thuis over HTTPS on port 8099 with a certificate from /ssl. Needed for the offline app shell on iPad and iPhone.
+  certfile:
+    name: Certificate
+    description: Certificate file name in /ssl.
+  keyfile:
+    name: Key
+    description: Private key file name in /ssl.
+  remote_access:
+    name: Remote access (Tailscale)
+    description: "Use Thuis away from home through Tailscale: only Thuis joins your tailnet, nothing is opened on your router. Sign in once via Thuis → Settings → Remote access (at home)."
+  ha_url:
+    name: Home Assistant URL (optional)
+    description: Only set this if you don't want to use the Supervisor connection.
+  ha_token:
+    name: Long-lived token (optional)
+    description: Only together with the URL. Stays inside the add-on; the app never sees it.
+  spotify_client_id:
+    name: Spotify Client ID (optional)
+    description: From your app on developer.spotify.com. Together with the secret, the music drawer can search Spotify.
+  spotify_client_secret:
+    name: Spotify Client secret (optional)
+    description: Only together with the Client ID. Stays inside the add-on; the app never sees it.
+  log_level:
+    name: Log level
+network:
+  8099/tcp: Thuis web app (tablets and phones)

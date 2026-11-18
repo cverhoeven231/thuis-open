@@ -1,0 +1,330 @@
+/**
+ * Lists Home Assistant entities that could be approved for the app and
+ * suggests a mapping. Suggestions are only a starting point: in live mode
+ * nothing is relayed until the user saves a mapping in Settings.
+ */
+import {
+  domainOf,
+  ENTITY_ROLES,
+  friendlyName,
+  ROLE_DOMAINS,
+  suggestRoom,
+  type BackendCapabilities,
+  type DiscoveredEntity,
+  type EntityRole,
+  type HassEntity,
+  type MappedEntity,
+  type RoomCandidate,
+  type RoomId,
+  type VacuumRoomTarget,
+} from '@thuis/shared';
+import type { AreaEntry, DeviceRegistryEntry, EntityRegistryEntry, Registries, VacuumSegment } from '../providers/types';
+
+const DOMAIN_ORDER = ['climate', 'sensor', 'binary_sensor', 'light', 'scene', 'media_player', 'vacuum', 'image', 'select', 'weather', 'calendar', 'todo', 'automation'];
+
+/**
+ * Extra vacuum sensors worth showing in the app, by the integration's
+ * translation key (the same whatever language Home Assistant speaks; entity
+ * ids follow HA's language). Roborock's keys.
+ */
+const VACUUM_DETAIL_KEYS = new Set([
+  'status',
+  'vacuum_error',
+  'dock_error',
+  'clean_percent',
+  'cleaning_area',
+  'cleaning_time',
+  'current_room',
+  'main_brush_time_left',
+  'side_brush_time_left',
+  'filter_time_left',
+  'sensor_time_left',
+  'strainer_time_left',
+  'cleaning_brush_time_left',
+  'mop_drying_remaining_time',
+  'last_clean_start',
+  'last_clean_end',
+  'total_cleaning_time',
+  'total_cleaning_area',
+  'total_cleaning_count',
+  'water_shortage',
+  'dirty_box_full',
+  'clean_box_empty',
+  'mop_attached',
+  'water_box_attached',
+]);
+/** Without a translation key (other integrations, older HA): matched on the entity id. */
+const VACUUM_DETAIL = /status|error|cleaning_(area|time|progress)|dock|charging|water_shortage|mop/;
+/** Vacuum settings the app can change: what it does (vacuum/mop) and how wet. */
+const VACUUM_SETTING_KEYS = new Set(['cleaning_mode', 'mop_intensity', 'mop_mode']);
+
+/**
+ * The departure sensor of a route in Home Assistant's NS integration: the one
+ * with the trip as attributes (planned/actual time, delay, platform, status).
+ * The integration's other sensors per route (platforms, arrival, …) repeat it.
+ */
+function isTrainDeparture(info: EntityInfo): boolean {
+  if (info.domain !== 'sensor' || info.entry?.platform !== 'nederlandse_spoorwegen') return false;
+  return (
+    info.entry.translation_key === 'departure' ||
+    !!info.entry.unique_id?.endsWith('-actual_departure') ||
+    (info.state !== undefined && 'departure_time_planned' in info.state.attributes)
+  );
+}
+
+function isShoppingList(info: EntityInfo): boolean {
+  return info.domain === 'todo' && (info.entry?.platform === 'shopping_list' || /boodschap|shopping|grocer/i.test(info.name));
+}
+
+export interface DiscoveryInput {
+  states: ReadonlyMap<string, HassEntity>;
+  registries: Registries;
+  /** The plan's rooms, to suggest one per entity. */
+  rooms?: readonly RoomCandidate[];
+}
+
+interface EntityInfo {
+  entityId: string;
+  domain: string;
+  state: HassEntity | undefined;
+  entry: EntityRegistryEntry | undefined;
+  device: DeviceRegistryEntry | undefined;
+  areaName: string | undefined;
+  name: string;
+}
+
+function deviceName(device: DeviceRegistryEntry | undefined): string | undefined {
+  return device?.name_by_user ?? device?.name ?? undefined;
+}
+
+function collectEntities({ states, registries }: DiscoveryInput): EntityInfo[] {
+  const entries = new Map(registries.entities.map((e) => [e.entity_id, e]));
+  const devices = new Map(registries.devices.map((d) => [d.id, d]));
+  const areas = new Map(registries.areas.map((a) => [a.area_id, a.name]));
+  const ids = new Set([...states.keys(), ...entries.keys()]);
+
+  const infos: EntityInfo[] = [];
+  for (const entityId of ids) {
+    const domain = domainOf(entityId);
+    if (!DOMAIN_ORDER.includes(domain)) continue;
+    const state = states.get(entityId);
+    const entry = entries.get(entityId);
+    const device = entry?.device_id ? devices.get(entry.device_id) : undefined;
+    // The entity's own area overrides its device's area (as in HA).
+    const areaId = entry?.area_id ?? device?.area_id ?? undefined;
+    infos.push({
+      entityId,
+      domain,
+      state,
+      entry,
+      device,
+      areaName: areaId ? areas.get(areaId) : undefined,
+      name: friendlyName(state, entry?.name ?? entry?.original_name ?? entityId),
+    });
+  }
+  return infos.sort(
+    (a, b) =>
+      DOMAIN_ORDER.indexOf(a.domain) - DOMAIN_ORDER.indexOf(b.domain) ||
+      a.name.localeCompare(b.name, 'en') ||
+      a.entityId.localeCompare(b.entityId),
+  );
+}
+
+function isLightGroup(state: HassEntity | undefined): boolean {
+  return Array.isArray(state?.attributes.entity_id);
+}
+
+function isHueGroup(state: HassEntity | undefined): boolean {
+  return state?.attributes.is_hue_group === true;
+}
+
+function notes(info: EntityInfo): string[] {
+  const list: string[] = [];
+  if (isHueGroup(info.state)) list.push('Hue group');
+  else if (info.domain === 'light' && isLightGroup(info.state)) list.push('light group');
+  if (info.entry?.entity_category === 'diagnostic') list.push('diagnostic');
+  if (info.entry?.entity_category === 'config') list.push('configuration');
+  if (info.entry?.disabled_by) list.push('disabled');
+  if (info.entry?.hidden_by) list.push('hidden');
+  if (!info.entry?.disabled_by && (!info.state || info.state.state === 'unavailable')) list.push('unavailable');
+  return list;
+}
+
+/** The area wins over names, so a "Living room lamp" placed in the bedroom stays in the bedroom. */
+function roomFor(rooms: readonly RoomCandidate[], info: EntityInfo, ...extra: Array<string | undefined>): RoomId | null {
+  return (
+    suggestRoom(rooms, info.areaName) ??
+    suggestRoom(rooms, ...extra) ??
+    suggestRoom(rooms, deviceName(info.device), info.state ? friendlyName(info.state) : info.name, info.entityId)
+  );
+}
+
+function suggest(infos: EntityInfo[], rooms: readonly RoomCandidate[]): Map<string, MappedEntity> {
+  const suggestions = new Map<string, MappedEntity>();
+  // Disabled entities have no state; hidden ones were hidden on purpose.
+  const usable = infos.filter((i) => i.state && !i.entry?.disabled_by && !i.entry?.hidden_by);
+  const add = (info: EntityInfo, role: EntityRole, room: RoomId | null) =>
+    suggestions.set(info.entityId, {
+      entityId: info.entityId,
+      role,
+      room,
+      ...(info.device ? { deviceId: info.device.id } : {}),
+    });
+
+  const devicesWith = (domain: string) =>
+    new Set(usable.filter((i) => i.domain === domain && i.device).map((i) => i.device!.id));
+  const climateDevices = devicesWith('climate');
+  const vacuumDevices = devicesWith('vacuum');
+  // A dock is its own device, connected through the robot.
+  for (const info of infos) if (info.device?.via_device_id && vacuumDevices.has(info.device.via_device_id)) vacuumDevices.add(info.device.id);
+  // One weather entity is enough; Met.no's home forecast (set up with Home Assistant) comes first.
+  const weather = usable
+    .filter((i) => i.domain === 'weather')
+    .sort((a, b) => Number(b.entry?.platform === 'met') - Number(a.entry?.platform === 'met'))[0];
+  if (weather) add(weather, 'weather', null);
+  for (const info of usable) if (isTrainDeparture(info)) add(info, 'train', null);
+  // Calendars (iCloud, Google, ICS links, holidays): all of them; whether one shows is up to you.
+  for (const info of usable) if (info.domain === 'calendar') add(info, 'calendar', null);
+  // The shopping list: Home Assistant's own (the Shopping list integration), or a to-do list named so.
+  for (const info of usable) if (isShoppingList(info)) add(info, 'shopping_list', null);
+
+  // 1. Primary entities.
+  for (const info of usable) {
+    switch (info.domain) {
+      case 'climate':
+        add(info, 'thermostat', roomFor(rooms, info));
+        break;
+      case 'light':
+        // Groups are listed but not suggested: the app derives room control from the lights themselves.
+        if (!isHueGroup(info.state) && !isLightGroup(info.state)) add(info, 'light', roomFor(rooms, info));
+        break;
+      case 'media_player':
+        if (info.entry?.platform === 'sonos') add(info, 'media_player', roomFor(rooms, info));
+        break;
+      case 'vacuum':
+        add(info, 'vacuum', null);
+        break;
+      case 'scene':
+        add(info, 'scene', roomFor(rooms, info, info.state?.attributes.group_name as string | undefined));
+        break;
+      case 'automation':
+        // Rules made in Home Assistant: all of them, for the whole home.
+        add(info, 'automation', null);
+        break;
+    }
+  }
+
+  // 2. Entities whose role depends on their device.
+  for (const info of usable) {
+    const onVacuum = !!info.device && vacuumDevices.has(info.device.id);
+    const deviceClass = info.state?.attributes.device_class;
+    if (info.domain === 'image') {
+      if (onVacuum) add(info, 'map', null);
+      continue;
+    }
+    const key = info.entry?.translation_key;
+    if (info.domain === 'select') {
+      if (onVacuum && key && VACUUM_SETTING_KEYS.has(key)) add(info, 'vacuum_setting', null);
+      continue;
+    }
+    if (info.domain !== 'sensor' && info.domain !== 'binary_sensor') continue;
+    if (deviceClass === 'battery' || suggestions.has(info.entityId)) continue;
+    if (onVacuum) {
+      const detail = key
+        ? VACUUM_DETAIL_KEYS.has(key)
+        : deviceClass === 'battery_charging' || VACUUM_DETAIL.test(info.entityId.split('.', 2)[1] ?? '');
+      if (detail) add(info, 'vacuum_detail', null);
+      continue;
+    }
+    if (info.domain !== 'sensor' || (deviceClass !== 'temperature' && deviceClass !== 'humidity')) continue;
+    if (info.entry?.entity_category) continue;
+    // A thermostat's own reading is already its climate entity's current_temperature;
+    // only separate room sensors become room temperature/humidity.
+    if (info.device && climateDevices.has(info.device.id)) continue;
+    const room = roomFor(rooms, info);
+    if (room) add(info, deviceClass, room);
+  }
+
+  // 3. Batteries, linked to a device that already has a suggested entity.
+  const roomOfDevice = new Map<string, RoomId | null>();
+  for (const s of suggestions.values()) if (s.deviceId && !roomOfDevice.has(s.deviceId)) roomOfDevice.set(s.deviceId, s.room);
+  for (const info of usable) {
+    if (info.domain !== 'sensor' || info.state?.attributes.device_class !== 'battery' || !info.device) continue;
+    if (roomOfDevice.has(info.device.id)) add(info, 'battery', roomOfDevice.get(info.device.id) ?? null);
+  }
+
+  return suggestions;
+}
+
+function allowedRoles(info: EntityInfo): EntityRole[] {
+  // A train is only ever an NS route; other sensors needn't offer it.
+  return ENTITY_ROLES.filter(
+    (role) => ROLE_DOMAINS[role].includes(info.domain) && (role !== 'train' || info.entry?.platform === 'nederlandse_spoorwegen'),
+  );
+}
+
+function toDiscovered(info: EntityInfo, suggestion: MappedEntity | undefined): DiscoveredEntity {
+  const attrs = info.state?.attributes ?? {};
+  const optional = <K extends string>(key: K, value: unknown) =>
+    typeof value === 'string' && value ? ({ [key]: value } as Record<K, string>) : {};
+  return {
+    entityId: info.entityId,
+    domain: info.domain,
+    name: info.name,
+    state: info.state?.state ?? 'unavailable',
+    ...optional('unit', attrs.unit_of_measurement),
+    ...optional('deviceClass', attrs.device_class),
+    ...optional('platform', info.entry?.platform),
+    ...optional('areaName', info.areaName),
+    ...optional('deviceId', info.device?.id),
+    ...optional('deviceName', deviceName(info.device)),
+    ...optional('manufacturer', info.device?.manufacturer),
+    ...optional('model', info.device?.model),
+    notes: notes(info),
+    suggestedRole: suggestion?.role ?? null,
+    suggestedRoom: suggestion?.room ?? null,
+    allowedRoles: allowedRoles(info),
+  };
+}
+
+export interface DiscoveryOutput {
+  entities: DiscoveredEntity[];
+  /** Suggested approvals, in display order. */
+  suggested: MappedEntity[];
+}
+
+export function discover(input: DiscoveryInput): DiscoveryOutput {
+  const infos = collectEntities(input);
+  const suggestions = suggest(infos, input.rooms ?? []);
+  return {
+    entities: infos.map((info) => toDiscovered(info, suggestions.get(info.entityId))),
+    suggested: infos.flatMap((info) => suggestions.get(info.entityId) ?? []),
+  };
+}
+
+/**
+ * Pairs app rooms with HA areas (clean_area) and vacuum segments by name.
+ * When the vacuum reports segments, rooms it does not know are left out.
+ */
+export function suggestVacuumRooms(
+  method: BackendCapabilities['vacuumRooms'],
+  areas: AreaEntry[],
+  segments: VacuumSegment[],
+  rooms: readonly RoomCandidate[] = [],
+): VacuumRoomTarget[] {
+  if (method === 'none') return [];
+  const targets: VacuumRoomTarget[] = [];
+  for (const { id: room } of rooms) {
+    const area = areas.find((a) => suggestRoom(rooms, a.name, a.area_id) === room);
+    const segment = segments.find((s) => suggestRoom(rooms, s.name) === room);
+    if (method === 'clean_area' && (!area || (segments.length > 0 && !segment))) continue;
+    if (method === 'segments' && !segment) continue;
+    targets.push({
+      room,
+      ...(area ? { areaId: area.area_id } : {}),
+      ...(segment ? { segmentId: segment.id } : {}),
+      name: segment?.name ?? area?.name ?? room,
+    });
+  }
+  return targets;
+}

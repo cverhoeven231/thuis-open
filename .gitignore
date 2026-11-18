@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.env
+.env.local
+data/
+*.log
+.DS_Store
+coverage/
+/deploy/ha-addon/thuis_open/app/
+/apps/web/dev-dist/
