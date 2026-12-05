@@ -151,4 +151,5 @@ SQLite (`node:sqlite`) · vitest · esbuild. One npm workspace with the web app
 
 ## License
 
-To be decided.
+[MIT](LICENSE): use it, change it and share it, also commercially, as long as
+the license text comes along.

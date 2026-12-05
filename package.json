@@ -2,6 +2,7 @@
   "name": "thuis-open",
   "private": true,
   "version": "0.1.0",
+  "license": "MIT",
   "description": "Thuis Open \u2014 a calm home control panel for Home Assistant, with a 3D floor plan you draw yourself",
   "type": "module",
   "workspaces": [
