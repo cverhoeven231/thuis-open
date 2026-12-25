@@ -1,9 +1,9 @@
-import type { SolarDay } from '@thuis/shared';
 import { Icon } from '../../components/Icon';
 import { useT } from '../../i18n';
-import { dateFormat, formatNumber, formatTime } from '../../lib/format';
+import { formatTime } from '../../lib/format';
 import { useEntityStates, useMappedEntities } from '../../state/hooks';
 import { formatEnergy, formatPower, totalKwh, totalWatts } from './model';
+import { SolarWeek } from './SolarWeek';
 import { useSolar } from './useSolar';
 
 /**
@@ -51,37 +51,7 @@ export function SolarWidget() {
         )}
       </div>
       {/* One day says nothing yet; the bars come once there is something to compare. */}
-      {production && production.days.filter((d) => d.kwh !== null).length > 1 && <Week days={production.days} />}
+      {production && production.days.filter((d) => d.kwh !== null).length > 1 && <SolarWeek days={production.days} />}
     </section>
-  );
-}
-
-function Week({ days }: { days: SolarDay[] }) {
-  const t = useT();
-  const max = Math.max(0.1, ...days.map((d) => d.kwh ?? 0));
-  return (
-    <ol className="solar__week" aria-label={t('solar.week')}>
-      {days.map((d, i) => {
-        const date = new Date(d.start);
-        const value = d.kwh === null ? t('solar.noData') : formatEnergy(d.kwh);
-        const text = t('solar.day', {
-          day: dateFormat({ weekday: 'long', day: 'numeric', month: 'long' }).format(date),
-          value: d.partial && d.kwh !== null ? t('solar.partial', { value }) : value,
-        });
-        const classes = ['solar__day', i === days.length - 1 && 'is-today', d.partial && 'is-partial'].filter(Boolean).join(' ');
-        return (
-          <li key={d.start} className={classes} title={text}>
-            <span className="sr-only">{text}</span>
-            <span className="solar__track" aria-hidden="true">
-              <span className="solar__value tabular">{d.kwh === null ? '–' : formatNumber(d.kwh)}</span>
-              <span className="solar__bar" style={{ height: `${((d.kwh ?? 0) / max) * 48}px` }} />
-            </span>
-            <span className="solar__weekday" aria-hidden="true">
-              {dateFormat({ weekday: 'short' }).format(date)}
-            </span>
-          </li>
-        );
-      })}
-    </ol>
   );
 }

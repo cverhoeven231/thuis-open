@@ -41,7 +41,8 @@
               "shopping_list",
               "automation",
               "solar_power",
-              "solar_energy"
+              "solar_energy",
+              "solar_panel"
             ],
             "description": "What Thuis uses it for; must fit the domain (thermostat → climate.*, temperature/humidity/battery/train/vacuum_detail → sensor.*, light → light.*, …)."
           },

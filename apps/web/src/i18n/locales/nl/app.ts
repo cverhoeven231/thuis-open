@@ -52,6 +52,7 @@ const nl: Messages<typeof en> = {
     climate: 'Klimaat',
     music: 'Muziek',
     vacuum: 'Stofzuiger',
+    energy: 'Energie',
     insights: 'Inzicht',
     settings: 'Instellingen',
   },

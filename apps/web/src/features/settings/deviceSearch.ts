@@ -22,6 +22,7 @@ const ROLE_KEYS: Record<EntityRole, TKey> = {
   automation: 'settings.roles.automation',
   solar_power: 'settings.roles.solar_power',
   solar_energy: 'settings.roles.solar_energy',
+  solar_panel: 'settings.roles.solar_panel',
 };
 
 /** What a role is called, in the current language. */

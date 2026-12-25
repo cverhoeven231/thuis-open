@@ -106,6 +106,7 @@ export default {
     automation: 'Rule',
     solar_power: 'Solar panels: power now',
     solar_energy: 'Solar panels: total production',
+    solar_panel: 'Solar panels: one panel',
   },
 
   /** Headings of the device list, and other words each group is found by. */

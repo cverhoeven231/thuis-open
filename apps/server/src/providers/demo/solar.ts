@@ -10,6 +10,14 @@ export const SOLAR_POWER_ID = 'sensor.envoy_demo_current_power_production';
 export const SOLAR_ENERGY_ID = 'sensor.envoy_demo_lifetime_energy_production';
 export const SOLAR_DEVICE_ID = 'demo_envoy';
 
+/** The panels, each with its own micro-inverter; `share` of an average panel's yield (some get more shade). */
+export const DEMO_PANELS = [1.06, 1.05, 1.04, 1.02, 1.03, 1.01, 0.94, 0.85].map((share, i) => ({
+  entityId: `sensor.inverter_demo_${i + 1}`,
+  deviceId: `demo_inverter_${i + 1}`,
+  name: `Inverter ${i + 1}`,
+  share,
+}));
+
 /** On the counter at the start of 2024. */
 const BASE_KWH = 5200;
 
@@ -69,6 +77,14 @@ export class DemoSolar {
       device_class: 'power',
       state_class: 'measurement',
     });
+    for (const panel of DEMO_PANELS) {
+      this.world.set(panel.entityId, String(Math.round((watts / DEMO_PANELS.length) * panel.share)), {
+        friendly_name: panel.name,
+        unit_of_measurement: 'W',
+        device_class: 'power',
+        state_class: 'measurement',
+      });
+    }
     this.world.set(SOLAR_ENERGY_ID, (kwh / 1000).toFixed(6), {
       friendly_name: 'Envoy Lifetime energy production',
       unit_of_measurement: 'MWh',

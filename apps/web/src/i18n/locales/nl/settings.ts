@@ -108,6 +108,7 @@ const nl: Messages<typeof en> = {
     automation: 'Regel',
     solar_power: 'Zonnepanelen: vermogen nu',
     solar_energy: 'Zonnepanelen: totale opbrengst',
+    solar_panel: 'Zonnepanelen: één paneel',
   },
 
   deviceGroups: {

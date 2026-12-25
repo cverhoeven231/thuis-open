@@ -23,7 +23,7 @@ export function rectOf(el: Element | null): ScreenRect | null {
 /** A temporary look at the 3D surroundings at another time of day or in other weather. Never stored. */
 export type SkyPreview = SkyPreviewInput;
 
-export type Section = 'overview' | 'lights' | 'climate' | 'music' | 'vacuum' | 'insights' | 'settings' | 'agenda';
+export type Section = 'overview' | 'lights' | 'climate' | 'music' | 'vacuum' | 'energy' | 'insights' | 'settings' | 'agenda';
 /** Sections that take the whole screen (the home recedes behind them). */
 export type FullscreenSection = 'insights' | 'settings' | 'agenda';
 export type ControlSection = Exclude<Section, FullscreenSection>;
@@ -38,6 +38,7 @@ export const SECTIONS: Array<{ id: Section; labelKey: TKey }> = [
   { id: 'climate', labelKey: 'app.nav.climate' },
   { id: 'music', labelKey: 'app.nav.music' },
   { id: 'vacuum', labelKey: 'app.nav.vacuum' },
+  { id: 'energy', labelKey: 'app.nav.energy' },
   { id: 'insights', labelKey: 'app.nav.insights' },
   { id: 'settings', labelKey: 'app.nav.settings' },
 ];

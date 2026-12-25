@@ -15,6 +15,7 @@ import vacuum from './vacuum';
 import weather from './weather';
 import calendar from './calendar';
 import shopping from './shopping';
+import energy from './energy';
 import solar from './solar';
 import trains from './trains';
 import scene from './scene';
@@ -37,6 +38,7 @@ export const nl: Messages<typeof en> = {
   weather,
   calendar,
   shopping,
+  energy,
   solar,
   trains,
   scene,

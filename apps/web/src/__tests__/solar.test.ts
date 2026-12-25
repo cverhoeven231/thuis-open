@@ -1,6 +1,6 @@
 import type { HassEntity } from '@thuis/shared';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { formatEnergy, formatPower, totalKwh, totalWatts } from '../features/solar/model';
+import { formatEnergy, formatPower, totalKwh, totalOfDays, totalWatts } from '../features/solar/model';
 import { useLangStore } from '../i18n';
 
 const sensor = (state: string, unit: string) => ({ entity_id: 'sensor.x', state, attributes: { unit_of_measurement: unit } }) as unknown as HassEntity;
@@ -23,5 +23,12 @@ describe('solar panels', () => {
     expect(formatPower(null)).toBe('–');
     expect(formatEnergy(3.42)).toBe('3,4 kWh');
     expect(formatEnergy(8064)).toBe('8,06 MWh');
+  });
+
+  it('adds up the days, and says when something is missing', () => {
+    const day = (kwh: number | null, partial = false) => ({ start: '2026-01-01T00:00:00Z', kwh, partial, from: null });
+    expect(totalOfDays([day(1.5), day(2)])).toEqual({ kwh: 3.5, partial: false });
+    expect(totalOfDays([day(null, true), day(2)])).toEqual({ kwh: 2, partial: true });
+    expect(totalOfDays([day(null, true)])).toEqual({ kwh: null, partial: true });
   });
 });

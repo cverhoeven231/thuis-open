@@ -72,13 +72,23 @@ function isTrainDeparture(info: EntityInfo): boolean {
   );
 }
 
+const SOLAR_ROLES: ReadonlySet<EntityRole> = new Set(['solar_power', 'solar_energy', 'solar_panel']);
+
 /** The Enphase Envoy's sensors for the whole system, by translation key. Its "today" and "last seven days" counters are unreliable. */
 const ENVOY_ROLES: Record<string, EntityRole> = { current_power_production: 'solar_power', lifetime_production: 'solar_energy' };
+
+/**
+ * One panel behind an Envoy: each micro-inverter is its own device, and its
+ * power is the sensor without a translation key (it carries the device's name).
+ */
+function isEnvoyPanel(info: EntityInfo): boolean {
+  return info.entry?.platform === 'enphase_envoy' && !info.entry.translation_key && info.device?.model === 'Inverter';
+}
 
 /** Whether a sensor measures what a solar role needs: power, or an energy counter that only goes up. */
 function fitsSolar(info: EntityInfo, role: EntityRole): boolean {
   const { device_class, state_class } = info.state?.attributes ?? {};
-  if (role === 'solar_power') return device_class === 'power';
+  if (role === 'solar_power' || role === 'solar_panel') return device_class === 'power';
   return device_class === 'energy' && (state_class === 'total_increasing' || state_class === 'total');
 }
 
@@ -195,7 +205,7 @@ function suggest(infos: EntityInfo[], rooms: readonly RoomCandidate[]): Map<stri
   for (const info of usable) if (isTrainDeparture(info)) add(info, 'train', null);
   // Solar panels: only where the integration says for sure which sensor is which; others can be picked by hand.
   for (const info of usable) {
-    const role = info.entry?.platform === 'enphase_envoy' ? ENVOY_ROLES[info.entry.translation_key ?? ''] : undefined;
+    const role = isEnvoyPanel(info) ? 'solar_panel' : info.entry?.platform === 'enphase_envoy' ? ENVOY_ROLES[info.entry.translation_key ?? ''] : undefined;
     if (role && fitsSolar(info, role)) add(info, role, null);
   }
   // Calendars (iCloud, Google, ICS links, holidays): all of them; whether one shows is up to you.
@@ -277,7 +287,7 @@ function allowedRoles(info: EntityInfo): EntityRole[] {
     (role) =>
       ROLE_DOMAINS[role].includes(info.domain) &&
       (role !== 'train' || info.entry?.platform === 'nederlandse_spoorwegen') &&
-      ((role !== 'solar_power' && role !== 'solar_energy') || fitsSolar(info, role)),
+      (!SOLAR_ROLES.has(role) || fitsSolar(info, role)),
   );
 }
 

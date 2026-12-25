@@ -1,4 +1,4 @@
-import { energyKwh, powerWatts, type HassEntity } from '@thuis/shared';
+import { energyKwh, powerWatts, type HassEntity, type SolarDay } from '@thuis/shared';
 import { numberFormat } from '../../lib/format';
 
 /** The sum of what the sensors report; null when none of them does. */
@@ -9,6 +9,12 @@ function total(entities: Array<HassEntity | undefined>, read: (e: HassEntity | u
 
 export const totalWatts = (entities: Array<HassEntity | undefined>) => total(entities, powerWatts);
 export const totalKwh = (entities: Array<HassEntity | undefined>) => total(entities, energyKwh);
+
+/** The days together; partial when any of them misses something. */
+export function totalOfDays(days: SolarDay[]): { kwh: number | null; partial: boolean } {
+  const known = days.map((d) => d.kwh).filter((v): v is number => v !== null);
+  return { kwh: known.length ? known.reduce((a, b) => a + b, 0) : null, partial: days.some((d) => d.partial) };
+}
 
 const decimals = (value: number, digits: number) =>
   numberFormat({ minimumFractionDigits: digits, maximumFractionDigits: digits }).format(value);

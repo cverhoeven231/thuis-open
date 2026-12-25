@@ -10,7 +10,7 @@ import type { HomeService } from '../src/home';
 import { silentLogger } from '../src/logger';
 import { discover } from '../src/mapping/discovery';
 import { demoSolar } from '../src/providers/demo/solar';
-import type { EntityRegistryEntry } from '../src/providers/types';
+import type { DeviceRegistryEntry, EntityRegistryEntry } from '../src/providers/types';
 import { tempDir } from './helpers';
 
 const ID = 'sensor.envoy_lifetime';
@@ -98,10 +98,10 @@ describe('demo solar panels', () => {
 });
 
 describe('discovery of an Envoy', () => {
-  it('suggests only the power now and the lifetime counter', () => {
+  it('suggests the power now, the lifetime counter and each panel', () => {
     const sensor = (id: string, key: string | null, unit: string, device_class: string, state_class?: string) => ({
       state: { entity_id: id, state: '1', attributes: { unit_of_measurement: unit, device_class, state_class }, last_changed: '', last_updated: '' } as HassEntity,
-      entry: { entity_id: id, platform: 'enphase_envoy', translation_key: key, device_id: null, area_id: null } as unknown as EntityRegistryEntry,
+      entry: { entity_id: id, platform: 'enphase_envoy', translation_key: key, device_id: id.startsWith('sensor.inverter') ? 'inverter' : null, area_id: null } as unknown as EntityRegistryEntry,
     });
     const all = [
       sensor('sensor.now', 'current_power_production', 'kW', 'power', 'measurement'),
@@ -109,12 +109,14 @@ describe('discovery of an Envoy', () => {
       sensor('sensor.week', 'seven_days_production', 'kWh', 'energy'),
       sensor('sensor.lifetime', 'lifetime_production', 'MWh', 'energy', 'total_increasing'),
       sensor('sensor.inverter_1', null, 'W', 'power', 'measurement'),
+      sensor('sensor.inverter_1_max', 'max_reported', 'W', 'power', 'measurement'),
     ];
     const result = discover({
       states: new Map(all.map((s) => [s.state.entity_id, s.state])),
-      registries: { entities: all.map((s) => s.entry), devices: [], areas: [] },
+      registries: { entities: all.map((s) => s.entry), devices: [{ id: 'inverter', name: 'Inverter 1', model: 'Inverter' } as DeviceRegistryEntry], areas: [] },
     });
     expect(result.suggested.map((s) => [s.entityId, s.role, s.room]).sort()).toEqual([
+      ['sensor.inverter_1', 'solar_panel', null],
       ['sensor.lifetime', 'solar_energy', null],
       ['sensor.now', 'solar_power', null],
     ]);

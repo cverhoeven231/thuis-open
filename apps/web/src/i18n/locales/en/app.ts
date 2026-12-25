@@ -50,6 +50,7 @@ export default {
     climate: 'Climate',
     music: 'Music',
     vacuum: 'Vacuum',
+    energy: 'Energy',
     insights: 'Insights',
     settings: 'Settings',
   },

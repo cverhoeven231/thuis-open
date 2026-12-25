@@ -10,7 +10,7 @@ import { DEMO_CALENDARS } from './calendar';
 import { CLIMATE_ROOMS } from './climate';
 import { DEMO_LIGHTS, HUE_GROUP, HUE_SCENES } from './lights';
 import { DEMO_SPEAKERS, DEMO_TV } from './media';
-import { SOLAR_DEVICE_ID, SOLAR_ENERGY_ID, SOLAR_POWER_ID } from './solar';
+import { DEMO_PANELS, SOLAR_DEVICE_ID, SOLAR_ENERGY_ID, SOLAR_POWER_ID } from './solar';
 import { TODO_ENTITY_ID } from './todo';
 import { DEMO_TRAIN_ROUTES } from './trains';
 import { WEATHER_ENTITY_ID } from './weather';
@@ -52,6 +52,7 @@ export const DEMO_DEVICES: DeviceRegistryEntry[] = [
   device('demo_roborock', 'Roborock QV 35A', 'Roborock', 'QV 35A', 'living_room'),
   { ...device('demo_roborock_dock', 'Roborock QV 35A Dock', 'Roborock', 'QV 35A dock', 'living_room'), via_device_id: 'demo_roborock' },
   device(SOLAR_DEVICE_ID, 'Envoy', 'Enphase', 'Envoy', null),
+  ...DEMO_PANELS.map((p) => ({ ...device(p.deviceId, p.name, 'Enphase', 'Inverter', null), via_device_id: SOLAR_DEVICE_ID })),
   // One "service" device per route, as the NS integration makes them.
   ...DEMO_TRAIN_ROUTES.map((r) => device(r.deviceId, r.name, 'Nederlandse Spoorwegen', 'Route', null)),
 ];
@@ -140,6 +141,7 @@ export const DEMO_ENTITY_REGISTRY: EntityRegistryEntry[] = [
   ),
   entity(SOLAR_POWER_ID, SOLAR_DEVICE_ID, 'enphase_envoy', { original_name: 'Current power production', translation_key: 'current_power_production' }),
   entity(SOLAR_ENERGY_ID, SOLAR_DEVICE_ID, 'enphase_envoy', { original_name: 'Lifetime energy production', translation_key: 'lifetime_production' }),
+  ...DEMO_PANELS.map((p) => entity(p.entityId, p.deviceId, 'enphase_envoy')),
   ...DEMO_CALENDARS.map((c) => entity(c.entityId, null, c.platform)),
   entity(TODO_ENTITY_ID, null, 'shopping_list'),
   ...DEMO_RULES.map((r) => entity(r.entityId, null, 'automation')),

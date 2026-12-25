@@ -330,7 +330,7 @@ p {
   justify-content: space-between;
 }
 
-/* Phones: icons only (the names stay as aria-labels), seven equal places. */
+/* Phones: icons only (the names stay as aria-labels), eight equal places. */
 .shell--phone .tabbar__item {
   width: auto;
   flex: 1;

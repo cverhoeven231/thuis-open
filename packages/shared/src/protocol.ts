@@ -61,7 +61,12 @@ export type EntityRole =
    * The production per day is worked out from it, because the "today" counter
    * of some inverters is wrong. Read-only.
    */
-  | 'solar_energy';
+  | 'solar_energy'
+  /**
+   * sensor.* with what one panel (its micro-inverter) last reported (W). Only
+   * shown per panel: the total comes from solar_power. Read-only.
+   */
+  | 'solar_panel';
 
 export const ENTITY_ROLES: readonly EntityRole[] = [
   'thermostat',
@@ -82,6 +87,7 @@ export const ENTITY_ROLES: readonly EntityRole[] = [
   'automation',
   'solar_power',
   'solar_energy',
+  'solar_panel',
 ];
 
 /** Which HA domains each role accepts. */
@@ -104,6 +110,7 @@ export const ROLE_DOMAINS: Record<EntityRole, readonly string[]> = {
   automation: ['automation'],
   solar_power: ['sensor'],
   solar_energy: ['sensor'],
+  solar_panel: ['sensor'],
 };
 
 /** What the solar panels produced on one local day, worked out from the recorded lifetime counter. */

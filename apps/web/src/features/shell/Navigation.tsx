@@ -11,6 +11,7 @@ const ICONS: Record<Section, IconName> = {
   climate: 'thermo',
   music: 'music',
   vacuum: 'vacuum',
+  energy: 'bolt',
   insights: 'chart',
   settings: 'settings',
   agenda: 'calendar',

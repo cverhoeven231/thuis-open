@@ -80,8 +80,9 @@ plan the way those areas are named. Then most suggestions are right.
 | Calendar | `calendar.*` | Agenda and month on the home screen |
 | Shopping list | `todo.*` | The shopping list widget |
 | Train (NS route) | `sensor.*` from the Nederlandse Spoorwegen integration | The trains widget |
-| Solar panels: power now | `sensor.*` (device class power) | The solar panels widget |
-| Solar panels: total production | `sensor.*` (device class energy, a counter that only goes up) | The solar panels widget: today, in total and the last seven days |
+| Solar panels: power now | `sensor.*` (device class power) | The solar panels widget and the Energy section |
+| Solar panels: total production | `sensor.*` (device class energy, a counter that only goes up) | The solar panels widget: today, in total and the last seven days; the same in the Energy section |
+| Solar panels: one panel | `sensor.*` (device class power), e.g. an Envoy's inverters | *Energy → Per panel* |
 | Rule | `automation.*` | *Climate → Rules*, with an on/off switch |
 
 ## Per kind of device

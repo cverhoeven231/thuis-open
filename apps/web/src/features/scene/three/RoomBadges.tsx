@@ -36,6 +36,7 @@ function badgeContent(room: RoomSummary, section: Section, t: TFunction) {
           }
         : null;
     case 'vacuum':
+    case 'energy':
     case 'insights':
     case 'settings':
     case 'agenda':

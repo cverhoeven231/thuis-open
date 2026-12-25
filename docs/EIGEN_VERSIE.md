@@ -46,7 +46,7 @@ Op GitHub: open het bestand, klik op het potlood en sla op met *Commit changes*.
 | Nederlandse teksten | `apps/web/src/i18n/locales/nl/` |
 | Kleuren, licht en donker | `apps/web/src/styles/tokens.css` |
 | Standaardvolgorde van het startscherm | `apps/web/src/features/overview/layout.ts` |
-| Zonnepanelen | `apps/web/src/features/solar/` |
+| Zonnepanelen en de tab Energie | `apps/web/src/features/solar/` |
 | Uiterlijk van de widgets | `apps/web/src/styles/widgets.css` |
 
 Veel kan zonder code: houd op het startscherm een widget ingedrukt om hem te

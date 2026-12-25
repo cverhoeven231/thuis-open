@@ -97,6 +97,8 @@ const FIELDS: Record<EntityRole, (entity: HassEntity) => FieldSpec[]> = {
   solar_power: () => [{ field: 'watts', kind: 'number', read: powerWatts, at: 'state' }],
   // In kWh: a counter shown in MWh would lose too much when rounded.
   solar_energy: () => [{ field: SOLAR_ENERGY_FIELD, kind: 'number', read: energyKwh, at: 'state' }],
+  // Only shown as it is now; the whole system's power is recorded above.
+  solar_panel: () => [],
 };
 
 const FLUSH_MS = 60_000;

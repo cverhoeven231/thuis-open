@@ -6,6 +6,7 @@ import { ENTER, EXIT, SPRING } from '../../lib/motion';
 import { useT } from '../../i18n';
 import { useUi, type Section } from '../../state/ui';
 import { ClimatePanel } from '../climate/ClimatePanel';
+import { EnergyPanel } from '../energy/EnergyPanel';
 import { LightsPanel } from '../lights/LightsPanel';
 import { MusicPanel } from '../music/MusicPanel';
 import { OverviewPanel } from '../overview/OverviewPanel';
@@ -55,6 +56,7 @@ const PANELS: Record<Section, () => React.ReactNode> = {
   climate: () => <ClimatePanel />,
   music: () => <MusicPanel />,
   vacuum: () => <VacuumPanel />,
+  energy: () => <EnergyPanel />,
   insights: () => null, // fullscreen InsightsScreen instead
   settings: () => null, // fullscreen SettingsScreen instead
   agenda: () => null, // fullscreen AgendaScreen instead
