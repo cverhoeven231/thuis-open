@@ -30,12 +30,22 @@ export interface DeviceRegistryEntry {
 export interface AreaEntry {
   area_id: string;
   name: string;
+  floor_id?: string | null;
+}
+
+/** A floor in Home Assistant. Level 0 is the ground floor; it may be left empty. */
+export interface FloorEntry {
+  floor_id: string;
+  name: string;
+  level: number | null;
 }
 
 export interface Registries {
   entities: EntityRegistryEntry[];
   devices: DeviceRegistryEntry[];
   areas: AreaEntry[];
+  /** Absent when Home Assistant has none (or is older than floors, 2024.4). */
+  floors?: FloorEntry[];
 }
 
 /** The Energy dashboard as set up in Home Assistant (`energy/get_prefs`), unchecked. */

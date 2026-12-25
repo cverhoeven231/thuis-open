@@ -42,7 +42,7 @@ describe('live mode against a mock Home Assistant', () => {
         { id: 'd1', name: 'Lamp', name_by_user: null, manufacturer: 'Signify Netherlands B.V.', model: 'LCA001', area_id: 'living' },
         { id: 'd2', name: 'Beam', name_by_user: 'Living room', manufacturer: 'Sonos', model: 'Beam', area_id: 'living' },
       ],
-      'config/area_registry/list': [{ area_id: 'living', name: 'Living room' }],
+      'config/area_registry/list': [{ area_id: 'living', name: 'Living room', floor_id: 'ground' }],
       get_services: { light: { turn_on: {}, turn_off: {} }, media_player: { media_pause: {} } },
       get_config: { latitude: 52.123456, longitude: 5.987654, elevation: 3, location_name: 'Thuis', time_zone: 'Europe/Amsterdam' },
     };

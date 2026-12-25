@@ -254,7 +254,7 @@ export class HomeService extends EventEmitter<HomeEvents> {
     const [registries, services] = await Promise.all([this.provider.registries(), this.provider.services()]);
     const states = this.provider.states();
     const rooms = planRooms(this.plan);
-    const { entities, suggested } = discover({ states, registries, rooms });
+    const { entities, suggested } = discover({ states, registries, rooms, floors: this.plan.floors });
     const suggestion: Mapping = { version: 1, entities: suggested, vacuumRooms: [], updatedAt: new Date(0).toISOString() };
 
     // Room cleaning options for the mapped vacuum, or the suggested one before anything is mapped.
@@ -267,6 +267,8 @@ export class HomeService extends EventEmitter<HomeEvents> {
       registries.areas,
       vacuumRooms.segments,
       rooms.filter((r) => r.kind === 'indoor'),
+      registries.floors,
+      this.plan.floors,
     );
 
     const haVersion = this.status().haVersion;
