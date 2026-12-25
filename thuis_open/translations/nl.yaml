@@ -1,0 +1,35 @@
+configuration:
+  passcode:
+    name: Toegangscode
+    description: Code waarmee je een tablet, telefoon of browser koppelt aan Thuis (minstens 6 tekens).
+  mode:
+    name: Modus
+    description: "live: echte apparaten via Home Assistant. demo: gesimuleerde apparaten, er wordt niets bediend."
+  ssl:
+    name: HTTPS
+    description: Serveer Thuis via HTTPS op poort 8099 met een certificaat uit /ssl. Nodig voor de offline app-schil op iPad en iPhone.
+  certfile:
+    name: Certificaat
+    description: Bestandsnaam van het certificaat in /ssl.
+  keyfile:
+    name: Sleutel
+    description: Bestandsnaam van de privésleutel in /ssl.
+  remote_access:
+    name: Op afstand (Tailscale)
+    description: "Gebruik Thuis buiten huis via Tailscale: alleen Thuis komt in je tailnet, er gaat niets open in je router. Meld eenmalig aan via Thuis → Instellingen → Op afstand (thuis)."
+  ha_url:
+    name: Home Assistant-URL (optioneel)
+    description: Alleen invullen als je niet de Supervisor-verbinding wilt gebruiken.
+  ha_token:
+    name: Langlevend token (optioneel)
+    description: Alleen samen met de URL. Blijft in de add-on; de app ziet het nooit.
+  spotify_client_id:
+    name: Spotify Client ID (optioneel)
+    description: Van je app op developer.spotify.com. Samen met het geheim kun je in de muzieklade in Spotify zoeken.
+  spotify_client_secret:
+    name: Spotify Client secret (optioneel)
+    description: Alleen samen met de Client ID. Blijft in de add-on; de app ziet het nooit.
+  log_level:
+    name: Logniveau
+network:
+  8099/tcp: Thuis web-app (tablets en telefoons)
