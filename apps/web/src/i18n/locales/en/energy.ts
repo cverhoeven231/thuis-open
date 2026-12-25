@@ -1,6 +1,42 @@
 // Namespace 'energy' (English, the source language): the Energy section.
 export default {
   title: 'Energy',
+  view: { label: 'What to show', overview: 'Overview', solar: 'Solar panels' },
+  loading: 'Reading the meters…',
+  failed: 'The energy data could not be read',
+  /** Home Assistant writes its statistics once an hour. */
+  delay: 'Home Assistant updates these numbers once an hour.',
+  perStep: '{unit} {step}',
+  used: 'Used',
+  produced: 'Produced',
+  gridIn: 'From the grid',
+  gridOut: 'Sent back',
+  batteryIn: 'Into the battery',
+  batteryOut: 'Out of the battery',
+  gas: 'Gas',
+  water: 'Water',
+  usedChart: 'Usage',
+  producedChart: 'Solar production',
+  fromSolar: 'Solar panels',
+  fromBattery: 'Battery',
+  fromGrid: 'Grid',
+  devices: 'Per device',
+  costs: {
+    title: 'Costs',
+    gridIn: 'Power from the grid',
+    gridOut: 'Power sent back',
+    gas: 'Gas',
+    water: 'Water',
+    total: 'Total',
+  },
+  noMeter: {
+    title: 'Usage comes with the smart meter',
+    body: 'Add your electricity meter to the Energy dashboard in Home Assistant; what your home uses then shows up here by itself.',
+  },
+  setup: {
+    title: 'More from Home Assistant',
+    body: 'Set up the Energy dashboard in Home Assistant to see totals per day, week, month and year here too.',
+  },
   empty: {
     title: 'No energy meters yet',
     body: 'Choose the sensors of your solar panels in Settings, under Devices.',

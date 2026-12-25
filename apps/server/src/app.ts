@@ -44,6 +44,8 @@ import { RemoteAccess, tailscaleCli, type TailscaleCli } from './remote/tailscal
 import { remoteRoutes } from './routes/remote';
 import { CalendarService } from './calendar/service';
 import { calendarRoutes } from './routes/calendar';
+import { EnergyService } from './energy/service';
+import { energyRoutes } from './routes/energy';
 
 export interface BuildAppOptions {
   config: Config;
@@ -138,6 +140,7 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
     history,
     remote,
     calendar,
+    energy: new EnergyService(provider),
     limiter: new LoginLimiter(),
   };
   sessionRoutes(app, context);
@@ -150,6 +153,7 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
   historyRoutes(app, context);
   remoteRoutes(app, context);
   calendarRoutes(app, context);
+  energyRoutes(app, context);
   wsRoutes(app, context);
   await registerStatic(app, config.webDist);
 

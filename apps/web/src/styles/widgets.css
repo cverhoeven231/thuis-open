@@ -883,12 +883,62 @@ button.month__day:focus-visible {
   white-space: nowrap;
 }
 
+/* Any number of meters, two by two (also on a phone: short labels, one unit). */
+.energy-facts--pairs {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.energy-period {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.energy-period .insights-period {
+  justify-content: space-between;
+}
+
+.energy-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  transition: opacity 0.2s;
+}
+
+.energy-body.is-loading {
+  opacity: 0.55;
+}
+
+.energy-costs {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  font-size: 15px;
+}
+
+.energy-costs > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.energy-costs dd {
+  margin: 0;
+  font-weight: 650;
+}
+
+.energy-costs__total {
+  padding-top: 10px;
+  border-top: 1px solid var(--hairline);
+}
+
 /* Phones: one line per meter, so long labels and big totals fit. */
 @media (max-width: 480px) {
-  .energy-facts {
+  .energy-facts:not(.energy-facts--pairs) {
     grid-template-columns: minmax(0, 1fr);
   }
-  .energy-facts > div {
+  .energy-facts:not(.energy-facts--pairs) > div {
     flex-direction: row;
     align-items: baseline;
     gap: 12px;

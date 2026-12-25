@@ -142,6 +142,18 @@ Production per day is worked out from the total, not from the inverter's own
 moment you choose the sensor, so the first day is incomplete (*Today, since
 14:05*; a striped bar) and earlier days aren't there.
 
+### Energy dashboard
+
+*Energy → Overview* shows what Home Assistant's own **Energy dashboard** knows, per
+day, week, month or year: usage, solar production, power from and to the grid,
+battery, gas, water, costs and individual devices. Set the dashboard up in Home
+Assistant; there is nothing to choose in Thuis, and a meter you add there shows up
+here by itself. The numbers come from Home Assistant's long-term statistics, so
+they also cover the time before you installed Thuis, and are updated hourly.
+
+Home Assistant's page itself can't be embedded: it refuses to be shown inside
+another site, and away from home only Thuis is reachable.
+
 ### Speakers and music
 
 Every `media_player` can be chosen as a speaker; Sonos players are suggested.

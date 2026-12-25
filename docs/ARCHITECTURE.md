@@ -210,7 +210,10 @@ no radar map.
 - **CSRF and WebSocket hijacking.** Changes and WebSocket upgrades must be
   same-origin (`Origin` host equals `Host`, or `X-Forwarded-Host` behind a trusted
   proxy).
-- **No proxy.** There is no generic passthrough to Home Assistant. Pictures are
+- **No proxy.** There is no generic passthrough to Home Assistant. The Energy
+  section gets totals per hour, day or month of the meters in Home Assistant's own
+  Energy dashboard (`GET /api/energy`); the app names a period, never a sensor.
+  Pictures are
   fetched only for mapped speakers and map images, tracing images only from the
   plan's own store, and weather data only from the fixed sources above.
 - **Headers.** A strict Content Security Policy (`default-src 'self'`),

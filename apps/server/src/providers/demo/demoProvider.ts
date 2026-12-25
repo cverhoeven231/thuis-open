@@ -10,11 +10,14 @@ import { silentLogger, type Logger } from '../../logger';
 import { ImageFetchError } from '../../media/images';
 import type {
   BrowseNode,
+  EnergySetup,
   HomeProvider,
   ImageData,
   ProviderEvents,
   Registries,
   ServiceCatalog,
+  StatisticInfo,
+  StatisticRow,
   VacuumSegment,
 } from '../types';
 import { DemoClimate } from './climate';
@@ -25,6 +28,7 @@ import { artworkSvg } from './svg';
 import { DemoVacuum, MAP_ENTITY_ID } from './vacuum';
 import { DemoCalendar } from './calendar';
 import { DemoTodo } from './todo';
+import { DEMO_ENERGY, demoStatisticInfo, demoStatistics } from './energy';
 import { DemoSolar } from './solar';
 import { DemoTrains } from './trains';
 import { DemoAutomations } from './automations';
@@ -226,6 +230,21 @@ export class DemoProvider extends EventEmitter<ProviderEvents> implements HomePr
   async automationDescription(entityId: string): Promise<string> {
     this.assertConnected();
     return this.automations.description(entityId);
+  }
+
+  async energySetup(): Promise<EnergySetup | null> {
+    this.assertConnected();
+    return DEMO_ENERGY;
+  }
+
+  async statistics(ids: string[], step: 'hour' | 'day' | 'month', from: Date, to: Date): Promise<Record<string, StatisticRow[]>> {
+    this.assertConnected();
+    return demoStatistics(ids, step, from, to);
+  }
+
+  async statisticInfo(ids: string[]): Promise<Record<string, StatisticInfo>> {
+    this.assertConnected();
+    return demoStatisticInfo(ids);
   }
 
   /** The simulated connection only recovers when the fault is cleared. */

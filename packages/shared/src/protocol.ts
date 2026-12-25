@@ -130,6 +130,34 @@ export interface SolarProduction {
   days: SolarDay[];
 }
 
+export type EnergyPeriod = 'day' | 'week' | 'month' | 'year';
+
+/** What flows are measured; electricity in kWh. */
+export type EnergyFlow = 'gridIn' | 'gridOut' | 'solar' | 'batteryIn' | 'batteryOut' | 'home' | 'gas' | 'water';
+
+/**
+ * A period of Home Assistant's Energy dashboard: the meters chosen there,
+ * per hour (day), day (week, month) or month (year), from Home Assistant's
+ * own long-term statistics.
+ */
+export interface EnergyReport {
+  /** false = the Energy dashboard isn't set up in Home Assistant (the rest is empty). */
+  configured: boolean;
+  step: 'hour' | 'day' | 'month';
+  /** Step edges in Unix seconds, one more than there are values. */
+  edges: number[];
+  /** Per step; null = nothing recorded. Only the flows that have a meter. */
+  flows: Partial<Record<EnergyFlow, Array<number | null>>>;
+  /** Gas can be metered in m³ or in kWh; water is in m³. */
+  gasUnit: 'm³' | 'kWh';
+  /** Totals of the period; gridOut is what you got for it. Only what Home Assistant keeps costs of. */
+  costs: Partial<Record<'gridIn' | 'gridOut' | 'gas' | 'water', number>>;
+  /** Currency code set in Home Assistant, e.g. EUR. */
+  currency: string | null;
+  /** The individual devices of the dashboard, most used first (kWh). */
+  devices: Array<{ name: string; kwh: number }>;
+}
+
 /** One item of a to-do list, as `todo/item/subscribe` reports it (due dates and descriptions are left out). */
 export interface TodoItem {
   /** Home Assistant's id for the item; commands name items by it. */

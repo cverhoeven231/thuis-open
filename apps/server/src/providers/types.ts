@@ -38,6 +38,26 @@ export interface Registries {
   areas: AreaEntry[];
 }
 
+/** The Energy dashboard as set up in Home Assistant (`energy/get_prefs`), unchecked. */
+export interface EnergySetup {
+  prefs: Record<string, unknown>;
+  /** Energy statistic → the cost statistic Home Assistant made for it. */
+  costSensors: Record<string, unknown>;
+  currency: string | null;
+}
+
+/** A row of `recorder/statistics_during_period`; start in milliseconds. */
+export interface StatisticRow {
+  start: number;
+  change?: number | null;
+}
+
+export interface StatisticInfo {
+  name: string | null;
+  /** 'energy', 'volume', … */
+  unitClass: string | null;
+}
+
 /** Node of a `media_player/browse_media` result. */
 export interface BrowseNode {
   title: string;
@@ -104,6 +124,11 @@ export interface HomeProvider extends EventEmitter<ProviderEvents> {
   watchTodo(entityId: string, onItems: (items: unknown[] | null) => void): () => void;
   /** A rule's description as written in Home Assistant ('' when it has none). */
   automationDescription(entityId: string): Promise<string>;
+  /** The Energy dashboard's settings; null when it isn't set up. */
+  energySetup(): Promise<EnergySetup | null>;
+  /** How much each counter went up per step, in kWh or m³ (costs in the home's currency). */
+  statistics(ids: string[], step: 'hour' | 'day' | 'month', from: Date, to: Date): Promise<Record<string, StatisticRow[]>>;
+  statisticInfo(ids: string[]): Promise<Record<string, StatisticInfo>>;
   /** Home location from the HA configuration, rounded to about 1 km; null if HA has none. */
   location?(): Promise<SiteLocation | null>;
   /** Home Assistant's time zone (IANA name) from its configuration; null if it has none. Stays on the server. */

@@ -13,12 +13,15 @@ import type {
   AreaEntry,
   BrowseNode,
   DeviceRegistryEntry,
+  EnergySetup,
   EntityRegistryEntry,
   HomeProvider,
   ImageData,
   ProviderEvents,
   Registries,
   ServiceCatalog,
+  StatisticInfo,
+  StatisticRow,
   VacuumSegment,
 } from './types';
 
@@ -269,6 +272,39 @@ export class LiveProvider extends EventEmitter<ProviderEvents> implements HomePr
     const result = await this.requireClient().sendCommand<{ config?: { description?: unknown } }>({ type: 'automation/config', entity_id: entityId });
     const description = result?.config?.description;
     return typeof description === 'string' ? description.trim() : '';
+  }
+
+  async energySetup(): Promise<EnergySetup | null> {
+    const client = this.requireClient();
+    try {
+      const prefs = await client.sendCommand<Record<string, unknown> | null>({ type: 'energy/get_prefs' });
+      if (!prefs) return null;
+      const [info, config] = await Promise.all([client.sendCommand<{ cost_sensors?: Record<string, unknown> }>({ type: 'energy/info' }), this.configCache.get()]);
+      return { prefs, costSensors: info?.cost_sensors ?? {}, currency: str(config.currency) };
+    } catch (error) {
+      // Never set up, or Home Assistant runs without its energy integration.
+      if (error instanceof ServiceError && (error.haCode === 'not_found' || error.haCode === 'unknown_command')) return null;
+      throw error;
+    }
+  }
+
+  async statistics(ids: string[], step: 'hour' | 'day' | 'month', from: Date, to: Date): Promise<Record<string, StatisticRow[]>> {
+    if (!ids.length) return {};
+    return this.requireClient().sendCommand<Record<string, StatisticRow[]>>({
+      type: 'recorder/statistics_during_period',
+      start_time: from.toISOString(),
+      end_time: to.toISOString(),
+      statistic_ids: ids,
+      period: step,
+      units: { energy: 'kWh', volume: 'm³' },
+      types: ['change'],
+    });
+  }
+
+  async statisticInfo(ids: string[]): Promise<Record<string, StatisticInfo>> {
+    if (!ids.length) return {};
+    const list = await this.requireClient().sendCommand<Record<string, unknown>[]>({ type: 'recorder/get_statistics_metadata', statistic_ids: ids });
+    return Object.fromEntries(list.map((m) => [String(m.statistic_id), { name: str(m.name), unitClass: str(m.unit_class) }]));
   }
 
   reconnect(): void {
