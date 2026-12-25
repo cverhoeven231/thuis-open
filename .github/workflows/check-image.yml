@@ -21,6 +21,6 @@ jobs:
       - run: docker build --build-arg BUILD_FROM=ghcr.io/home-assistant/${{ matrix.arch }}-base:3.22 -t thuis thuis_open
       - name: Start in demo mode
         run: |
-          docker run -d --name t --entrypoint node -e THUIS_MODE=demo -e PORT=8099 -e APP_PASSCODE=246810 -e DATA_DIR=/tmp/data -p 8099:8099 thuis /app/server.mjs || true
-          sleep 8; docker logs t | tail -20; docker run --rm --entrypoint ls thuis /app
+          docker run -d --name thuis-check --entrypoint node -e THUIS_MODE=demo -e PORT=8099 -e APP_PASSCODE=246810 -e DATA_DIR=/tmp/data -p 8099:8099 thuis /app/server.mjs || true
+          sleep 8; docker logs thuis-check | tail -20; docker run --rm --entrypoint ls thuis /app
           curl -sf http://localhost:8099/api/health
