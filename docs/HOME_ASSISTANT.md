@@ -58,6 +58,12 @@ choices stay; new suggestions are added for you to check.
   one room has that type. English and Dutch words both work. The area wins over
   names, so a “living room lamp” that sits in the bedroom area goes to the
   bedroom.
+- **Two rooms of the same kind** (*Office Sam* and *Office Kim*): give both their
+  full name in the floor plan. When the areas have a **floor** in Home Assistant,
+  that helps too: a looser match, such as two rooms that are both called
+  *Office*, must be on the same floor. If it stays unclear there is no
+  suggestion. Devices already linked to the wrong one of the two are listed in
+  *Settings → Devices*, with a button to move them.
 - **Batteries** are linked to their device and go to the same room.
 - A thermostat's own temperature is part of its `climate` entity, so only
   separate sensors become room temperatures.

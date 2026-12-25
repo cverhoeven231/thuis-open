@@ -21,6 +21,7 @@ import { clockOptions, dateFormat, formatSince, weekdayNames } from '../../lib/f
 import { CALENDAR_SWATCHES } from '../calendar/model';
 import { useUi } from '../../state/ui';
 import { DEVICE_GROUPS, filterDevices, groupOf, roleLabel, type DeviceFilter } from './deviceSearch';
+import { lookalikeRooms } from './roomMismatch';
 
 type Draft = Record<string, MappedEntity>;
 
@@ -92,6 +93,8 @@ export function MappingEditor({ current }: { current: Mapping }) {
     [discovery, draft, filter, query],
   );
 
+  const rooms = useRooms();
+  const misplaced = useMemo(() => (discovery ? lookalikeRooms(discovery.entities, draft, rooms) : []), [discovery, draft, rooms]);
   const missing = Object.keys(draft).filter((id) => discovery && !byId.has(id));
 
   const applySuggestions = () => {
@@ -240,6 +243,33 @@ export function MappingEditor({ current }: { current: Mapping }) {
           }
         >
           {t('settings.devices.missingText', { ids: missing.join(', ') })}
+        </Notice>
+      )}
+
+      {misplaced.length > 0 && !searching && (
+        <Notice
+          tone="warn"
+          title={t('settings.devices.otherRoom', { count: misplaced.length })}
+          action={
+            <Button
+              size="sm"
+              onClick={() =>
+                setDraft((d) => {
+                  const next = { ...d };
+                  for (const { entityId, room } of misplaced) if (next[entityId]) next[entityId] = { ...next[entityId], room };
+                  return next;
+                })
+              }
+            >
+              {t('settings.devices.moveRooms')}
+            </Button>
+          }
+        >
+          {t('settings.devices.otherRoomText', {
+            list: misplaced
+              .map(({ entityId, room }) => `${draft[entityId]?.label || byId.get(entityId)?.name || entityId} → ${rooms.find((r) => r.id === room)?.name ?? room}`)
+              .join(', '),
+          })}
         </Notice>
       )}
 

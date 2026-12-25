@@ -7,18 +7,21 @@ import {
   domainOf,
   ENTITY_ROLES,
   friendlyName,
+  matchPlaces,
+  matchRoom,
   ROLE_DOMAINS,
-  suggestRoom,
+  suggestRoomType,
   type BackendCapabilities,
   type DiscoveredEntity,
   type EntityRole,
   type HassEntity,
   type MappedEntity,
+  type PlanFloor,
   type RoomCandidate,
   type RoomId,
   type VacuumRoomTarget,
 } from '@thuis/shared';
-import type { AreaEntry, DeviceRegistryEntry, EntityRegistryEntry, Registries, VacuumSegment } from '../providers/types';
+import type { AreaEntry, DeviceRegistryEntry, EntityRegistryEntry, FloorEntry, Registries, VacuumSegment } from '../providers/types';
 
 const DOMAIN_ORDER = ['climate', 'sensor', 'binary_sensor', 'light', 'scene', 'media_player', 'vacuum', 'image', 'select', 'weather', 'calendar', 'todo', 'automation'];
 
@@ -101,7 +104,11 @@ export interface DiscoveryInput {
   registries: Registries;
   /** The plan's rooms, to suggest one per entity. */
   rooms?: readonly RoomCandidate[];
+  /** The plan's floors, to match with Home Assistant's. */
+  floors?: readonly PlanFloorName[];
 }
+
+export type PlanFloorName = Pick<PlanFloor, 'id' | 'name' | 'elevation'>;
 
 interface EntityInfo {
   entityId: string;
@@ -110,6 +117,7 @@ interface EntityInfo {
   entry: EntityRegistryEntry | undefined;
   device: DeviceRegistryEntry | undefined;
   areaName: string | undefined;
+  areaId: string | undefined;
   name: string;
 }
 
@@ -138,6 +146,7 @@ function collectEntities({ states, registries }: DiscoveryInput): EntityInfo[] {
       state,
       entry,
       device,
+      areaId,
       areaName: areaId ? areas.get(areaId) : undefined,
       name: friendlyName(state, entry?.name ?? entry?.original_name ?? entityId),
     });
@@ -170,16 +179,67 @@ function notes(info: EntityInfo): string[] {
   return list;
 }
 
-/** The area wins over names, so a "Living room lamp" placed in the bedroom stays in the bedroom. */
-function roomFor(rooms: readonly RoomCandidate[], info: EntityInfo, ...extra: Array<string | undefined>): RoomId | null {
-  return (
-    suggestRoom(rooms, info.areaName) ??
-    suggestRoom(rooms, ...extra) ??
-    suggestRoom(rooms, deviceName(info.device), info.state ? friendlyName(info.state) : info.name, info.entityId)
-  );
+/**
+ * The plan floor of each Home Assistant floor: by name, else by level. Levels
+ * are only trusted when they line up: as many floors on both sides, or a
+ * level 0 to match with the plan's ground floor. Others are left out.
+ */
+function planFloors(floors: readonly FloorEntry[], plan: readonly PlanFloorName[]): Map<string, string> {
+  const out = new Map<string, string>();
+  const fold = (name: string) => name.trim().toLowerCase();
+  const sorted = [...plan].sort((a, b) => a.elevation - b.elevation);
+  const levels = floors.filter((f) => f.level !== null).sort((a, b) => a.level! - b.level!);
+  const distinct = new Set(levels.map((f) => f.level)).size === levels.length;
+  const ground = sorted.reduce((best, f, i) => (Math.abs(f.elevation) < Math.abs(sorted[best]!.elevation) ? i : best), 0);
+  for (const floor of floors) {
+    const named = plan.filter((p) => fold(p.name) === fold(floor.name));
+    let match = named.length === 1 ? named[0] : undefined;
+    if (!match && floor.level !== null) {
+      if (distinct && levels.length === floors.length && levels.length === sorted.length) match = sorted[levels.indexOf(floor)];
+      else if (levels.some((f) => f.level === 0)) match = sorted[ground + floor.level];
+    }
+    if (match) out.set(floor.floor_id, match.id);
+  }
+  return out;
 }
 
-function suggest(infos: EntityInfo[], rooms: readonly RoomCandidate[]): Map<string, MappedEntity> {
+/** Home Assistant's areas next to the plan: the room each one is, and the plan floor it is on. */
+interface AreaRooms {
+  rooms: readonly RoomCandidate[];
+  roomOf: Map<string, RoomId>;
+  floorOf: Map<string, string>;
+}
+
+function areaRooms(areas: readonly AreaEntry[], floors: readonly FloorEntry[], rooms: readonly RoomCandidate[], plan: readonly PlanFloorName[]): AreaRooms {
+  const planFloor = planFloors(floors, plan);
+  const floorOf = new Map<string, string>();
+  for (const a of areas) {
+    const floorId = a.floor_id ? planFloor.get(a.floor_id) : undefined;
+    if (floorId) floorOf.set(a.area_id, floorId);
+  }
+  const roomOf = matchPlaces(rooms, areas.map((a) => ({ key: a.area_id, name: a.name, floorId: floorOf.get(a.area_id) })));
+  return { rooms, roomOf, floorOf };
+}
+
+/** The area wins over names, so a "Living room lamp" placed in the bedroom stays in the bedroom. */
+function roomFor({ rooms, roomOf, floorOf }: AreaRooms, info: EntityInfo, ...extra: Array<string | undefined>): RoomId | null {
+  const area = info.areaId ? roomOf.get(info.areaId) : undefined;
+  if (area) return area;
+  const floorId = info.areaId ? floorOf.get(info.areaId) : undefined;
+  // An area that is a kind of room we have, but none in particular ("Office Kim" with only "Office Sam" drawn):
+  // a name may still tell which, but not the kind alone, and not a room that is another area.
+  const areaType = suggestRoomType(info.areaName);
+  const unclear = areaType !== null && rooms.some((r) => r.type === areaType);
+  const taken = new Set(roomOf.values());
+  const candidates = unclear ? rooms.filter((r) => !taken.has(r.id)) : rooms;
+  const find = (...texts: Array<string | undefined>) => {
+    const match = matchRoom(candidates, texts, floorId);
+    return match && !(unclear && match.by === 'type') ? match.room : null;
+  };
+  return find(...extra) ?? find(deviceName(info.device), info.state ? friendlyName(info.state) : info.name, info.entityId);
+}
+
+function suggest(infos: EntityInfo[], rooms: AreaRooms): Map<string, MappedEntity> {
   const suggestions = new Map<string, MappedEntity>();
   // Disabled entities have no state; hidden ones were hidden on purpose.
   const usable = infos.filter((i) => i.state && !i.entry?.disabled_by && !i.entry?.hidden_by);
@@ -323,7 +383,7 @@ export interface DiscoveryOutput {
 
 export function discover(input: DiscoveryInput): DiscoveryOutput {
   const infos = collectEntities(input);
-  const suggestions = suggest(infos, input.rooms ?? []);
+  const suggestions = suggest(infos, areaRooms(input.registries.areas, input.registries.floors ?? [], input.rooms ?? [], input.floors ?? []));
   return {
     entities: infos.map((info) => toDiscovered(info, suggestions.get(info.entityId))),
     suggested: infos.flatMap((info) => suggestions.get(info.entityId) ?? []),
@@ -339,12 +399,16 @@ export function suggestVacuumRooms(
   areas: AreaEntry[],
   segments: VacuumSegment[],
   rooms: readonly RoomCandidate[] = [],
+  floors: readonly FloorEntry[] = [],
+  plan: readonly PlanFloorName[] = [],
 ): VacuumRoomTarget[] {
   if (method === 'none') return [];
   const targets: VacuumRoomTarget[] = [];
+  const { roomOf } = areaRooms(areas, floors, rooms, plan);
+  const segmentRoom = matchPlaces(rooms, segments.map((s) => ({ key: s.id, name: s.name })));
   for (const { id: room } of rooms) {
-    const area = areas.find((a) => suggestRoom(rooms, a.name, a.area_id) === room);
-    const segment = segments.find((s) => suggestRoom(rooms, s.name) === room);
+    const area = areas.find((a) => roomOf.get(a.area_id) === room);
+    const segment = segments.find((s) => segmentRoom.get(s.id) === room);
     if (method === 'clean_area' && (!area || (segments.length > 0 && !segment))) continue;
     if (method === 'segments' && !segment) continue;
     targets.push({

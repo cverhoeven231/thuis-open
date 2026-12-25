@@ -342,7 +342,8 @@ entity (or its device), then names. A room matches when its name appears in
 the area/device/entity name ("Kitchen" in "Kitchen spots"), otherwise when
 there is exactly one room of the type the name suggests (Dutch and English
 words: "keuken" and "kitchen" both mean `kitchen`). So the quickest win is
-rooms named like the Home Assistant areas. `devices list --json` shows the
+rooms named like the Home Assistant areas; with two offices, use both full
+names ("Office Sam", "Office Kim"). `devices list --json` shows the
 areas next to every entity.
 
 **Review** `mapping.json` with the person: remove what they don't want on the

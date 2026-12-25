@@ -11,6 +11,7 @@ import { silentLogger, type Logger } from '../logger';
 import { fetchImageUrl, ImageFetchError, isRelativeHaPath } from '../media/images';
 import type {
   AreaEntry,
+  FloorEntry,
   BrowseNode,
   DeviceRegistryEntry,
   EnergySetup,
@@ -99,7 +100,11 @@ function toDeviceEntry(raw: Record<string, unknown>): DeviceRegistryEntry {
 }
 
 function toArea(raw: Record<string, unknown>): AreaEntry {
-  return { area_id: String(raw.area_id), name: String(raw.name ?? raw.area_id) };
+  return { area_id: String(raw.area_id), name: String(raw.name ?? raw.area_id), floor_id: str(raw.floor_id) };
+}
+
+function toFloor(raw: Record<string, unknown>): FloorEntry {
+  return { floor_id: String(raw.floor_id), name: String(raw.name ?? raw.floor_id), level: typeof raw.level === 'number' ? raw.level : null };
 }
 
 /** Segment ids must be numeric for the contract; non-numeric ids are skipped. */
@@ -322,15 +327,18 @@ export class LiveProvider extends EventEmitter<ProviderEvents> implements HomePr
 
   private async loadRegistries(): Promise<Registries> {
     const client = this.requireClient();
-    const [entities, devices, areas] = await Promise.all([
+    const [entities, devices, areas, floors] = await Promise.all([
       client.sendCommand<Record<string, unknown>[]>({ type: 'config/entity_registry/list' }),
       client.sendCommand<Record<string, unknown>[]>({ type: 'config/device_registry/list' }),
       client.sendCommand<Record<string, unknown>[]>({ type: 'config/area_registry/list' }),
+      // Only refines room suggestions, and older versions don't have it.
+      client.sendCommand<Record<string, unknown>[]>({ type: 'config/floor_registry/list' }).catch(() => []),
     ]);
     return {
       entities: entities.map(toEntityEntry),
       devices: devices.map(toDeviceEntry),
       areas: areas.map(toArea),
+      floors: floors.map(toFloor),
     };
   }
 }

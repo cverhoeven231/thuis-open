@@ -83,6 +83,56 @@ export interface RoomCandidate {
   id: string;
   name: string;
   type: RoomType;
+  /** The plan floor it is on, to tell rooms with the same kind of name apart. */
+  floorId?: string;
+}
+
+/** `by: 'type'` is the weakest: the text only names the kind of room. */
+export interface RoomMatch {
+  room: string;
+  by: 'name' | 'type';
+}
+
+/** The words that tell rooms of one type apart ("Office Sam" → sam), without the word for the type itself. */
+function ownWords(type: RoomType, text: { set: Set<string> }): string[] {
+  return [...text.set].filter((w) => w.length > 2 && w !== 'room' && w !== 'kamer' && !ROOM_TYPE_KEYWORDS[type].some((k) => w.includes(k)));
+}
+
+const only = <T>(list: readonly T[]): T | null => (list.length === 1 ? list[0]! : null);
+
+/**
+ * The room a text points to, and how. The full name counts most. With a floor,
+ * a looser match must be on that floor. Rooms the text can't tell apart (two
+ * called "Office") give no match: no suggestion beats a wrong one.
+ */
+export function matchRoom(rooms: readonly RoomCandidate[], texts: ReadonlyArray<string | null | undefined>, floorId?: string): RoomMatch | null {
+  const text = words(...texts);
+  if (!text.set.size) return null;
+  const byName = (room: RoomCandidate | null): RoomMatch | null => (room ? { room: room.id, by: 'name' } : null);
+  const named = rooms.map((room) => ({ room, name: words(room.name) }));
+  const nameOf = (n: { name: { set: Set<string> } }) => [...n.name.set].join(' ');
+  const onFloor = (room: RoomCandidate) => !floorId || !room.floorId || room.floorId === floorId;
+
+  const exact = named.filter((n) => nameOf(n) === [...text.set].join(' ')).map((n) => n.room);
+  if (exact.length) return byName(only(exact) ?? only(exact.filter(onFloor)));
+
+  // The room's own name within the text, longest first ("Kids room" before "Room").
+  const here = named.filter((n) => onFloor(n.room));
+  const within = here
+    .filter((n) => {
+      const name = nameOf(n);
+      if (!name) return false;
+      return (name.length > 4 && text.haystack.includes(name)) || [...n.name.set].every((w) => text.set.has(w));
+    })
+    .sort((a, b) => nameOf(b).length - nameOf(a).length);
+  if (within.length) return byName(only(within.filter((n) => nameOf(n) === nameOf(within[0]!)))?.room ?? null);
+
+  const type = suggestRoomType(...texts);
+  if (!type) return null;
+  const ofType = here.filter((n) => n.room.type === type);
+  if (ofType.length === 1) return { room: ofType[0]!.room.id, by: 'type' };
+  // "Study Sam" is the room "Office Sam", not "Office Kim".
+  return byName(only(ofType.filter((n) => ownWords(type, n.name).some((w) => text.set.has(w))))?.room ?? null);
 }
 
 /**
@@ -91,16 +141,19 @@ export interface RoomCandidate {
  * room has that type. Suggestions only; the user confirms them.
  */
 export function suggestRoom(rooms: readonly RoomCandidate[], ...texts: Array<string | null | undefined>): string | null {
-  const text = words(...texts);
-  if (!text.set.size) return null;
-  // The room's own name, longest first ("Kids room" before "Room").
-  const byName = [...rooms].sort((a, b) => b.name.length - a.name.length);
-  for (const room of byName) {
-    const name = words(room.name).haystack.trim();
-    if (name && (name.length <= 4 ? text.set.has(name) : text.haystack.includes(name))) return room.id;
-  }
-  const type = suggestRoomType(...texts);
-  if (!type) return null;
-  const ofType = rooms.filter((r) => r.type === type);
-  return ofType.length === 1 ? ofType[0]!.id : null;
+  return matchRoom(rooms, texts)?.room ?? null;
+}
+
+/**
+ * Suggest a room for each of a list of places (Home Assistant areas, a robot's
+ * segments). Together they say more than one by one: a room that one place
+ * names is not also the room of another place that is merely the same type
+ * ("Office Kim" is not "Office Sam", even if that is the only office drawn).
+ */
+export function matchPlaces<K>(rooms: readonly RoomCandidate[], places: ReadonlyArray<{ key: K; name: string; floorId?: string }>): Map<K, string> {
+  const found = places.map((p) => ({ key: p.key, match: matchRoom(rooms, [p.name], p.floorId) }));
+  const named = new Set(found.filter((f) => f.match?.by === 'name').map((f) => f.match!.room));
+  const out = new Map<K, string>();
+  for (const { key, match } of found) if (match && (match.by === 'name' || !named.has(match.room))) out.set(key, match.room);
+  return out;
 }
