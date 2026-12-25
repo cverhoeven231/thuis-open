@@ -53,6 +53,7 @@ export default {
     vacuumRooms: { title: 'Rooms for the vacuum', keywords: 'roborock vacuum robot segments areas room clean' },
     vacuumMap: { title: "Align the robot's map", keywords: 'roborock vacuum position 3d floor plan calibrate rotate move follow' },
     backups: { title: 'Backups', keywords: 'backup back-up safety sd card raspberry pi google drive onedrive nas restore lost' },
+    transfer: { title: 'Copy the plan and devices', keywords: 'move transfer import export file restore migrate new version server json' },
     history: { title: 'History', keywords: 'data trends store collect statistics download export csv' },
     batteries: { title: 'Batteries', keywords: 'battery batteries zigbee sensor thermostat empty low' },
     connection: { title: 'Connection to Home Assistant', keywords: 'status token reconnect offline online supervisor' },
@@ -225,6 +226,21 @@ export default {
     open: 'Open',
     options: 'Developer options',
     optionsHint: 'Hides this group again. Tap the version under {group} seven times to bring it back.',
+  },
+
+  transfer: {
+    title: 'Floor plan and devices',
+    description: 'Save them as a file to keep a copy or take them to another Thuis. Load that file there to have them back. Passcode, history and remote access are not in it.',
+    download: 'Save as file',
+    choose: 'Load from file',
+    confirm: 'Replace what is here now?',
+    plan: 'Floor plan: {from} rooms now, {to} in the file.',
+    devices: 'Devices: {from} now, {to} in the file.',
+    apply: 'Replace',
+    done: 'Loaded and saved',
+    missing: { one: '{count} device was left out: Home Assistant no longer has it.', other: '{count} devices were left out: Home Assistant no longer has them.' },
+    failed: 'Loading failed',
+    notThuis: 'There is no floor plan or devices in this file',
   },
 
   data: {

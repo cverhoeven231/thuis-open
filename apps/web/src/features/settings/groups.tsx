@@ -152,6 +152,7 @@ export const SEARCH_ENTRIES: SearchEntry[] = [
   entry('stofzuiger-kamers', 'apparaten', 'vacuumRooms'),
   entry('stofzuiger-kaart', 'stofzuiger', 'vacuumMap'),
   entry('backups', 'gegevens', 'backups'),
+  entry('overzetten', 'gegevens', 'transfer'),
   entry('geschiedenis', 'gegevens', 'history'),
   entry('batterijen', 'batterijen', 'batteries'),
   entry('verbinding', 'verbinding', 'connection'),

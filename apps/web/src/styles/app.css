@@ -84,6 +84,16 @@ p {
   text-overflow: ellipsis;
 }
 
+.transfer__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.transfer__line {
+  display: block;
+}
+
 .sr-only {
   position: absolute;
   width: 1px;

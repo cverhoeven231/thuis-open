@@ -55,6 +55,7 @@ const nl: Messages<typeof en> = {
     vacuumRooms: { title: 'Kamers voor de stofzuiger', keywords: 'roborock vacuum segmenten gebieden kamer schoonmaken' },
     vacuumMap: { title: 'Kaart van de robot uitlijnen', keywords: 'roborock stofzuiger positie 3d plattegrond kalibreren draaien verschuiven volgen' },
     backups: { title: 'Back-ups', keywords: 'backup back-up veiligheid sd kaart raspberry pi google drive onedrive nas herstellen kwijt' },
+    transfer: { title: 'Plattegrond en apparaten overzetten', keywords: 'kopie meenemen importeren exporteren bestand terugzetten verhuizen nieuwe versie server json' },
     history: { title: 'Geschiedenis', keywords: 'data gegevens trends opslaan verzamelen statistiek downloaden export csv' },
     batteries: { title: 'Batterijen', keywords: 'batterij accu zigbee sensor radiatorknop thermostaat leeg' },
     connection: { title: 'Verbinding met Home Assistant', keywords: 'status token opnieuw verbinden offline online supervisor' },
@@ -226,6 +227,21 @@ const nl: Messages<typeof en> = {
     open: 'Openen',
     options: 'Ontwikkelaarsopties',
     optionsHint: 'Verbergt deze groep weer. Tik zeven keer op de versie onder {group} om ze terug te halen.',
+  },
+
+  transfer: {
+    title: 'Plattegrond en apparaten',
+    description: 'Bewaar ze als bestand voor een kopie, of om ze mee te nemen naar een andere Thuis. Laad dat bestand daar om ze terug te hebben. De toegangscode, geschiedenis en toegang op afstand zitten er niet in.',
+    download: 'Bewaar als bestand',
+    choose: 'Laad uit bestand',
+    confirm: 'Vervangen wat er nu staat?',
+    plan: 'Plattegrond: nu {from} kamers, in het bestand {to}.',
+    devices: 'Apparaten: nu {from}, in het bestand {to}.',
+    apply: 'Vervang',
+    done: 'Geladen en opgeslagen',
+    missing: { one: '{count} apparaat is weggelaten: Home Assistant heeft het niet meer.', other: '{count} apparaten zijn weggelaten: Home Assistant heeft ze niet meer.' },
+    failed: 'Laden mislukt',
+    notThuis: 'In dit bestand staat geen plattegrond en geen apparaten',
   },
 
   data: {

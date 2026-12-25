@@ -5,6 +5,7 @@ import { useT } from '../../i18n';
 import { rich } from '../../i18n/rich';
 import { clockOptions, dateFormat, formatHours, formatNumber, formatSince } from '../../lib/format';
 import { api } from './api';
+import { TransferSection } from './TransferSection';
 import { judgeBackups, useHistoryStatus } from './backup';
 
 const DATE: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'long', year: 'numeric' };
@@ -60,6 +61,8 @@ export function DataSection() {
         )}
         <p className="section__description">{t('settings.data.backupNote')}</p>
       </Section>
+
+      <TransferSection />
 
       <Section title={t('settings.data.history')} anchor="geschiedenis">
         {!status.enabled ? (
