@@ -11,7 +11,8 @@
  */
 import type { MappedEntity } from '@thuis/shared';
 import { DEMO_FAVORITES } from '../providers/demo/media';
-import { HEARTBEAT } from './recorder';
+import { demoSolar } from '../providers/demo/solar';
+import { HEARTBEAT, SOLAR_ENERGY_FIELD } from './recorder';
 import type { EventRow, HistoryStore, SampleRow } from './store';
 import type { Zone } from './zone';
 
@@ -243,6 +244,16 @@ export function seedDemoHistory(store: HistoryStore, entities: MappedEntity[], f
           num(sensorIds.get(e.entityId)!, t, Math.min(95, base + extra + (random() - 0.5) * 2));
         }
       }
+    }
+  }
+
+  // --- solar panels ----------------------------------------------------------------
+  for (const e of entities.filter((x) => x.role === 'solar_power' || x.role === 'solar_energy')) {
+    const power = e.role === 'solar_power';
+    const id = series(e, power ? 'watts' : SOLAR_ENERGY_FIELD, 'number');
+    for (let t = start; t < to; t += STEP) {
+      const now = demoSolar(new Date(t * 1000));
+      num(id, t, power ? now.watts : now.kwh, power ? 0 : 3);
     }
   }
 

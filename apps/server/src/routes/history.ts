@@ -45,6 +45,11 @@ export function historyRoutes(app: FastifyInstance, { history }: RouteContext): 
     },
   );
 
+  app.get<{ Querystring: { tz?: string } }>('/api/history/solar', async (request, reply) => {
+    const timeZone = checkTimeZone(request.query.tz) ?? Intl.DateTimeFormat().resolvedOptions().timeZone;
+    return history.solar(timeZone) ?? reply.code(503).send({ error: history.status().reason ?? 'History not available' });
+  });
+
   app.get('/api/history/export', async (_request, reply) => {
     const stream = history.export();
     if (!stream) return reply.code(503).send({ error: history.status().reason ?? 'History not available' });

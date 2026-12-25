@@ -5,7 +5,7 @@ const ids = (l: HomeLayout) => l.items.map((x) => x.id);
 
 describe('home screen arrangement', () => {
   it('starts from the layout each screen had', () => {
-    expect(ids(defaultLayout('wide'))).toEqual(['clock', 'trains', 'agenda', 'shopping', 'indoor', 'quick', 'vacuum', 'month', 'rooms']);
+    expect(ids(defaultLayout('wide'))).toEqual(['clock', 'solar', 'trains', 'agenda', 'shopping', 'indoor', 'quick', 'vacuum', 'month', 'rooms']);
     expect(
       defaultLayout('wide')
         .items.filter((x) => x.size === 'half')
@@ -22,7 +22,7 @@ describe('home screen arrangement', () => {
   it('moves, resizes, hides and brings back', () => {
     let l = defaultLayout('wide');
     l = moveWidget(l, 'indoor', 1);
-    expect(ids(l).slice(0, 3)).toEqual(['clock', 'indoor', 'trains']);
+    expect(ids(l).slice(0, 3)).toEqual(['clock', 'indoor', 'solar']);
     l = resizeWidget(l, 'agenda', 'half');
     expect(l.items.find((x) => x.id === 'agenda')?.size).toBe('half');
     // The vacuum has one size only.
@@ -55,7 +55,7 @@ describe('home screen arrangement', () => {
     ]);
     expect(l.hidden).toEqual(['agenda']);
     // Widgets it didn't know yet come in after the one before them in the default (skipping hidden ones).
-    expect(ids(l)).toEqual(['rooms', 'vacuum', 'month', 'clock', 'trains', 'shopping', 'indoor', 'quick']);
+    expect(ids(l)).toEqual(['rooms', 'vacuum', 'month', 'clock', 'solar', 'trains', 'shopping', 'indoor', 'quick']);
     expect(normalize(null, 'phone')).toEqual(defaultLayout('phone'));
   });
 });

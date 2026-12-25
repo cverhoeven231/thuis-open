@@ -35,7 +35,7 @@ describe('live mode against a mock Home Assistant', () => {
     };
     mock.commands = {
       'config/entity_registry/list': [
-        { entity_id: 'light.living_room_lamp', device_id: 'd1', area_id: null, platform: 'hue', disabled_by: null, hidden_by: null, entity_category: null, name: null, original_name: null },
+        { entity_id: 'light.living_room_lamp', device_id: 'd1', area_id: null, platform: 'hue', disabled_by: null, hidden_by: null, entity_category: null, name: null, original_name: null, translation_key: 'lamp', unique_id: 'hue-1' },
         { entity_id: 'media_player.living_room', device_id: 'd2', area_id: null, platform: 'sonos', disabled_by: null, hidden_by: null, entity_category: null, name: null, original_name: null },
       ],
       'config/device_registry/list': [

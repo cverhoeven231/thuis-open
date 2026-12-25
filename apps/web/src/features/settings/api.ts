@@ -10,6 +10,7 @@ import type {
   RadarFrames,
   RainForecast,
   RemoteStatus,
+  SolarProduction,
   VacuumMapCalibration,
   VacuumMapStatus,
   WeatherForecast,
@@ -76,6 +77,7 @@ export const api = {
   rain: () => call<RainForecast>('api/weather/rain'),
   radarFrames: () => call<RadarFrames>('api/weather/radar/frames'),
   historyStatus: () => call<HistoryStatus>('api/history/status'),
+  solar: () => call<SolarProduction>(`api/history/solar?${new URLSearchParams({ tz: Intl.DateTimeFormat().resolvedOptions().timeZone })}`),
   historySummary: (days: number) => call<HistorySummary>(`api/history/summary?days=${days}`),
   historyInsights: (q: { from: number; to: number; bucket: InsightStep; resolution: InsightStep; tz: string }) =>
     call<HistoryInsights>(`api/history/insights?${new URLSearchParams({ ...q, from: String(q.from), to: String(q.to) })}`),

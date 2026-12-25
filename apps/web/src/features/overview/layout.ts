@@ -8,7 +8,7 @@ import type { LayoutMode } from '../../lib/environment';
  * room. Pure functions; the store keeps the result.
  */
 
-export type WidgetId = 'clock' | 'trains' | 'agenda' | 'shopping' | 'indoor' | 'quick' | 'vacuum' | 'month' | 'rooms';
+export type WidgetId = 'clock' | 'solar' | 'trains' | 'agenda' | 'shopping' | 'indoor' | 'quick' | 'vacuum' | 'month' | 'rooms';
 export type WidgetSize = 'half' | 'full';
 
 export interface HomeLayout {
@@ -19,6 +19,7 @@ export interface HomeLayout {
 /** The sizes each widget can have (the first is its natural one). Names: `overview.widgets.<id>` (see widgetLabel). */
 export const WIDGET_INFO: Record<WidgetId, { sizes: WidgetSize[] }> = {
   clock: { sizes: ['full', 'half'] },
+  solar: { sizes: ['full', 'half'] },
   trains: { sizes: ['full', 'half'] },
   agenda: { sizes: ['full', 'half'] },
   shopping: { sizes: ['full', 'half'] },
@@ -34,17 +35,17 @@ export function widgetLabel(id: WidgetId): TKey {
   return `overview.widgets.${id}`;
 }
 
-const ORDER: WidgetId[] = ['clock', 'trains', 'agenda', 'shopping', 'indoor', 'quick', 'vacuum', 'month', 'rooms'];
+const ORDER: WidgetId[] = ['clock', 'solar', 'trains', 'agenda', 'shopping', 'indoor', 'quick', 'vacuum', 'month', 'rooms'];
 
 export function defaultLayout(mode: LayoutMode): HomeLayout {
   const items = (ids: WidgetId[], half: WidgetId[]) => ({
     items: ids.map((id) => ({ id, size: half.includes(id) ? 'half' : 'full' }) as const),
     hidden: [],
   });
-  if (mode === 'phone') return items(['clock', 'trains', 'agenda', 'shopping', 'indoor', 'quick', 'vacuum', 'rooms', 'month'], []);
+  if (mode === 'phone') return items(['clock', 'solar', 'trains', 'agenda', 'shopping', 'indoor', 'quick', 'vacuum', 'rooms', 'month'], []);
   if (mode === 'tablet-portrait')
     return items(
-      ['clock', 'indoor', 'trains', 'agenda', 'shopping', 'quick', 'vacuum', 'month', 'rooms'],
+      ['clock', 'indoor', 'solar', 'trains', 'agenda', 'shopping', 'quick', 'vacuum', 'month', 'rooms'],
       ['clock', 'indoor', 'month', 'rooms'],
     );
   return items(ORDER, ['month', 'rooms']);

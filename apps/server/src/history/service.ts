@@ -5,13 +5,14 @@
  */
 import { Readable } from 'node:stream';
 import { createGzip } from 'node:zlib';
-import type { HaBackupStatus, HistoryInsights, HistoryStatus, HistorySummary, InsightStep, Mapping } from '@thuis/shared';
+import { emptyMapping, energyKwh, type HaBackupStatus, type HistoryInsights, type HistoryStatus, type HistorySummary, type InsightStep, type Mapping, type SolarProduction } from '@thuis/shared';
 import type { HomeService } from '../home';
 import type { Logger } from '../logger';
 import type { HomeProvider } from '../providers/types';
 import { seedDemoHistory } from './demoSeed';
 import { buildInsights, type SeriesLabel } from './insights';
 import { HistoryRecorder } from './recorder';
+import { solarProduction } from './solar';
 import { openHistoryStore, type HistoryStore } from './store';
 import { summarize } from './summary';
 import { Zone } from './zone';
@@ -60,6 +61,7 @@ export class HistoryService {
     private readonly recorder: HistoryRecorder | null,
     private readonly reason: string | null,
     private readonly logger: Logger | null = null,
+    private readonly mapping: () => Mapping = emptyMapping,
   ) {}
 
   static async open(file: string, provider: HomeProvider, home: HomeService, logger: Logger): Promise<HistoryService> {
@@ -68,7 +70,7 @@ export class HistoryService {
       const recorder = new HistoryRecorder(store, home, logger);
       recorder.start();
       logger.info({ file }, 'History recording');
-      return new HistoryService(provider, store, recorder, null, logger);
+      return new HistoryService(provider, store, recorder, null, logger, () => home.currentMapping());
     } catch (error) {
       logger.error({ err: (error as Error).message }, 'History unavailable');
       return new HistoryService(provider, null, null, `Could not open the history: ${(error as Error).message}`);
@@ -103,13 +105,29 @@ export class HistoryService {
   insights(request: InsightsRequest): HistoryInsights | null {
     if (!this.store) return null;
     this.seedDemoNow();
-    let zone = this.zones.get(request.timeZone);
-    if (!zone) this.zones.set(request.timeZone, (zone = new Zone(request.timeZone)));
+    const zone = this.zone(request.timeZone);
     return buildInsights(
       this.store,
       { ...request, zone, now: Math.floor(Date.now() / 1000), simulated: this.provider.mode === 'demo' },
       this.label,
     );
+  }
+
+  /** What the solar panels produced per day, today last; null without a history. */
+  solar(timeZone: string): SolarProduction | null {
+    if (!this.store) return null;
+    this.seedDemoNow();
+    const states = this.provider.states();
+    const meters = this.mapping()
+      .entities.filter((e) => e.role === 'solar_energy')
+      .map((e) => ({ entityId: e.entityId, kwh: energyKwh(states.get(e.entityId)) }));
+    return solarProduction(this.store, meters, this.zone(timeZone), Math.floor(Date.now() / 1000));
+  }
+
+  private zone(timeZone: string): Zone {
+    let zone = this.zones.get(timeZone);
+    if (!zone) this.zones.set(timeZone, (zone = new Zone(timeZone)));
+    return zone;
   }
 
   /** Name and unit of a recorded series, from Home Assistant's current state of the entity. */

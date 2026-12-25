@@ -29,6 +29,8 @@ its shareable edition.
 - **At a glance.** Weather and forecast, your calendars, the Home Assistant
   shopping list, battery levels and backup warnings. In the Netherlands and
   Belgium also the rain radar, and in the Netherlands train departures (NS).
+- **Solar panels.** What they produce now, today and in total, and the last
+  seven days.
 - **History.** Temperatures, heating, lights, music and the vacuum are kept for
   years in a small database, with charts per day, week, month or year.
 - **Everywhere.** Installable as an app (PWA) on iPad, iPhone and Android, light
@@ -116,6 +118,7 @@ rules as the app. Agents changing the code start at [AGENTS.md](AGENTS.md).
 | [docs/AI_SETUP.md](docs/AI_SETUP.md) | Setting up a home with an AI agent (or from a terminal): `npm run thuis`, the plan and mapping formats, examples |
 | [docs/FLOOR_PLAN.md](docs/FLOOR_PLAN.md) | Drawing your home: tools, snapping, rooms, floors, tracing, shortcuts, and the data model |
 | [docs/HOME_ASSISTANT.md](docs/HOME_ASSISTANT.md) | Choosing devices, what each kind of device needs and shows, integrations |
+| [docs/EIGEN_VERSIE.md](docs/EIGEN_VERSIE.md) | (Dutch) Keeping your own version: changing things and updating without losing settings |
 | [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | Installing, configuration, HTTPS, the app on a tablet or phone, updates, remote access |
 | [docs/SETUP.md](docs/SETUP.md) | Development: running, testing, screenshots, project layout |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | How it works: data flow, commands, the plan, translations, security, PWA, 3D |

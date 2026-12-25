@@ -80,6 +80,8 @@ plan the way those areas are named. Then most suggestions are right.
 | Calendar | `calendar.*` | Agenda and month on the home screen |
 | Shopping list | `todo.*` | The shopping list widget |
 | Train (NS route) | `sensor.*` from the Nederlandse Spoorwegen integration | The trains widget |
+| Solar panels: power now | `sensor.*` (device class power) | The solar panels widget |
+| Solar panels: total production | `sensor.*` (device class energy, a counter that only goes up) | The solar panels widget: today, in total and the last seven days |
 | Rule | `automation.*` | *Climate → Rules*, with an on/off switch |
 
 ## Per kind of device
@@ -125,6 +127,19 @@ or Hue group points to, and appear as chips.
 
 In 3D each room with lamps gets one soft light in the average colour and
 brightness of the lamps that are on.
+
+### Solar panels
+
+Choose the sensor with the current power and the one with the **total**
+(lifetime) production. For an Enphase Envoy both are suggested; for other
+inverters pick them under *All*. With several inverters, choose one total
+sensor for each and Thuis adds them up; don't also choose a sensor that already
+includes them.
+
+Production per day is worked out from the total, not from the inverter's own
+"today" sensor, which some Envoy firmware leaves at zero. It is counted from the
+moment you choose the sensor, so the first day is incomplete (*Today, since
+14:05*; a striped bar) and earlier days aren't there.
 
 ### Speakers and music
 

@@ -25,6 +25,7 @@ import { artworkSvg } from './svg';
 import { DemoVacuum, MAP_ENTITY_ID } from './vacuum';
 import { DemoCalendar } from './calendar';
 import { DemoTodo } from './todo';
+import { DemoSolar } from './solar';
 import { DemoTrains } from './trains';
 import { DemoAutomations } from './automations';
 import { DemoWeather, WEATHER_ENTITY_ID } from './weather';
@@ -68,6 +69,7 @@ export class DemoProvider extends EventEmitter<ProviderEvents> implements HomePr
   private readonly vacuum: DemoVacuum;
   private readonly weather: DemoWeather;
   private readonly trains: DemoTrains;
+  private readonly solar: DemoSolar;
   private readonly calendar: DemoCalendar;
   private readonly todo: DemoTodo;
   private readonly automations: DemoAutomations;
@@ -90,6 +92,7 @@ export class DemoProvider extends EventEmitter<ProviderEvents> implements HomePr
     this.media = new DemoMedia(this.world);
     this.weather = new DemoWeather(this.world);
     this.trains = new DemoTrains(this.world);
+    this.solar = new DemoSolar(this.world);
     this.calendar = new DemoCalendar(this.world);
     this.todo = new DemoTodo(this.world);
     this.automations = new DemoAutomations(this.world);
@@ -122,6 +125,7 @@ export class DemoProvider extends EventEmitter<ProviderEvents> implements HomePr
     this.vacuum.tick(dt);
     this.weather.tick();
     this.trains.tick();
+    this.solar.tick();
   }
 
   setFault(fault: DemoFault): void {

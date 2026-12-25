@@ -53,7 +53,15 @@ export type EntityRole =
    * when it last ran, and can switch it on or off; the rule itself is made in
    * Home Assistant.
    */
-  | 'automation';
+  | 'automation'
+  /** sensor.* with what the solar panels produce right now (W or kW). Read-only. */
+  | 'solar_power'
+  /**
+   * sensor.* with everything the solar panels ever produced (Wh, kWh or MWh).
+   * The production per day is worked out from it, because the "today" counter
+   * of some inverters is wrong. Read-only.
+   */
+  | 'solar_energy';
 
 export const ENTITY_ROLES: readonly EntityRole[] = [
   'thermostat',
@@ -72,6 +80,8 @@ export const ENTITY_ROLES: readonly EntityRole[] = [
   'calendar',
   'shopping_list',
   'automation',
+  'solar_power',
+  'solar_energy',
 ];
 
 /** Which HA domains each role accepts. */
@@ -92,7 +102,26 @@ export const ROLE_DOMAINS: Record<EntityRole, readonly string[]> = {
   calendar: ['calendar'],
   shopping_list: ['todo'],
   automation: ['automation'],
+  solar_power: ['sensor'],
+  solar_energy: ['sensor'],
 };
+
+/** What the solar panels produced on one local day, worked out from the recorded lifetime counter. */
+export interface SolarDay {
+  /** ISO timestamp of the local midnight the day starts at. */
+  start: string;
+  /** null = nothing was recorded that day. */
+  kwh: number | null;
+  /** Part of the day is missing (Thuis wasn't recording yet, or was off). */
+  partial: boolean;
+  /** Counted from this moment on, when the start of the day is missing (ISO). */
+  from: string | null;
+}
+
+export interface SolarProduction {
+  /** Oldest first; the last one is today, up to now. */
+  days: SolarDay[];
+}
 
 /** One item of a to-do list, as `todo/item/subscribe` reports it (due dates and descriptions are left out). */
 export interface TodoItem {

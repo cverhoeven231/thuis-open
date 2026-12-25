@@ -5,6 +5,7 @@ import type { Messages } from '../../index';
 const nl: Messages<typeof en> = {
   widgets: {
     clock: 'Tijd en weer',
+    solar: 'Zonnepanelen',
     trains: 'Treinen',
     agenda: 'Agenda',
     shopping: 'Boodschappen',

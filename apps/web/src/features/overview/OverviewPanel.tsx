@@ -7,6 +7,7 @@ import { useUi } from '../../state/ui';
 import { AgendaWidget } from '../calendar/AgendaWidget';
 import { ShoppingWidget } from '../shopping/ShoppingWidget';
 import { SetupCard } from '../setup/SetupCard';
+import { SolarWidget } from '../solar/SolarWidget';
 import { TrainsWidget } from '../trains/TrainsWidget';
 import { HomeGrid } from './HomeGrid';
 import type { WidgetId } from './layout';
@@ -14,6 +15,7 @@ import { BackupWarning, CalendarWidget, ClockWidget, IndoorWidget, QuickActionsW
 
 const WIDGETS: Record<WidgetId, () => React.ReactNode> = {
   clock: () => <ClockWidget />,
+  solar: () => <SolarWidget />,
   trains: () => <TrainsWidget />,
   agenda: () => <AgendaWidget />,
   shopping: () => <ShoppingWidget />,
@@ -27,7 +29,7 @@ const WIDGETS: Record<WidgetId, () => React.ReactNode> = {
 /**
  * Home screen: glass widgets over the 3D view (no panel behind them), in two
  * columns that can be arranged with a long press. Only the main things: time
- * and weather, the trains, the agenda and the shopping list (when NS routes,
+ * and weather, the solar panels, the trains, the agenda and the shopping list (when NS routes,
  * calendars or a list are mapped), indoor climate,
  * shortcuts, the month and the rooms. Everything else is one tap away.
  * Warnings stay on top, outside the arrangement.

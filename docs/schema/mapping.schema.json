@@ -39,7 +39,9 @@
               "train",
               "calendar",
               "shopping_list",
-              "automation"
+              "automation",
+              "solar_power",
+              "solar_energy"
             ],
             "description": "What Thuis uses it for; must fit the domain (thermostat → climate.*, temperature/humidity/battery/train/vacuum_detail → sensor.*, light → light.*, …)."
           },

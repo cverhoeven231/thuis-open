@@ -77,6 +77,9 @@ function toEntityEntry(raw: Record<string, unknown>): EntityRegistryEntry {
     entity_category: category === 'config' || category === 'diagnostic' ? category : null,
     name: str(raw.name),
     original_name: str(raw.original_name),
+    // What an integration's sensors are, whatever language their names are in (see mapping/discovery.ts).
+    translation_key: str(raw.translation_key),
+    ...(typeof raw.unique_id === 'string' ? { unique_id: raw.unique_id } : {}),
   };
 }
 

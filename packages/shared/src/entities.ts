@@ -49,6 +49,21 @@ export function numericState(entity: HassEntity | undefined): number | null {
   return Number.isFinite(n) ? n : null;
 }
 
+const WATTS: Record<string, number> = { W: 1, kW: 1000, MW: 1_000_000 };
+const KWH: Record<string, number> = { Wh: 0.001, kWh: 1, MWh: 1000, GWh: 1_000_000 };
+
+function inUnit(entity: HassEntity | undefined, factors: Record<string, number>): number | null {
+  const n = numericState(entity);
+  const factor = factors[String(entity?.attributes.unit_of_measurement)];
+  return n === null || factor === undefined ? null : n * factor;
+}
+
+/** A power sensor's reading in watts, whichever unit Home Assistant shows it in; null without a power unit. */
+export const powerWatts = (entity: HassEntity | undefined) => inUnit(entity, WATTS);
+
+/** An energy sensor's reading in kWh, whichever unit Home Assistant shows it in; null without an energy unit. */
+export const energyKwh = (entity: HassEntity | undefined) => inUnit(entity, KWH);
+
 export function attr<T = unknown>(entity: HassEntity | undefined, key: string): T | undefined {
   return entity?.attributes[key] as T | undefined;
 }

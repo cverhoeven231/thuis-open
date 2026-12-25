@@ -11,6 +11,7 @@
  * - vacuum: status, battery, fan speed; vacuum details (status, error, area, time, …)
  * - weather: condition, temperature, humidity, wind, cloud cover
  * - scene: each activation
+ * - solar panels: power (W) and the lifetime counter (kWh, whatever unit Home Assistant uses)
  * - train: per trip the planned and actual departure and the status (normal, cancelled, …)
  *
  * Load: numbers are kept at most once a minute per series and only when they
@@ -24,7 +25,7 @@
  * before the mapping is loaded, and a sensor that doesn't change would
  * otherwise never be recorded (nor a change made while Thuis was down).
  */
-import type { EntityRole, HassEntity, MappedEntity } from '@thuis/shared';
+import { energyKwh, powerWatts, type EntityRole, type HassEntity, type MappedEntity } from '@thuis/shared';
 import type { HomeService } from '../home';
 import type { Logger } from '../logger';
 import type { EventRow, FieldKind, HistoryStore, SampleRow, SeriesInfo } from './store';
@@ -71,6 +72,9 @@ const attrText = (attribute: string, when?: (e: HassEntity) => boolean): FieldSp
 });
 const playing = (e: HassEntity) => e.state === 'playing';
 
+/** The lifetime counter of the solar panels, in kWh. */
+export const SOLAR_ENERGY_FIELD = 'kwh';
+
 const FIELDS: Record<EntityRole, (entity: HassEntity) => FieldSpec[]> = {
   temperature: () => [stateNumber()],
   humidity: () => [stateNumber()],
@@ -90,6 +94,9 @@ const FIELDS: Record<EntityRole, (entity: HassEntity) => FieldSpec[]> = {
   shopping_list: () => [],
   // Switched on or off, and every time it ran.
   automation: () => [stateText(), attrText('last_triggered')],
+  solar_power: () => [{ field: 'watts', kind: 'number', read: powerWatts, at: 'state' }],
+  // In kWh: a counter shown in MWh would lose too much when rounded.
+  solar_energy: () => [{ field: SOLAR_ENERGY_FIELD, kind: 'number', read: energyKwh, at: 'state' }],
 };
 
 const FLUSH_MS = 60_000;

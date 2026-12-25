@@ -20,6 +20,8 @@ const ROLE_KEYS: Record<EntityRole, TKey> = {
   calendar: 'settings.roles.calendar',
   shopping_list: 'settings.roles.shopping_list',
   automation: 'settings.roles.automation',
+  solar_power: 'settings.roles.solar_power',
+  solar_energy: 'settings.roles.solar_energy',
 };
 
 /** What a role is called, in the current language. */

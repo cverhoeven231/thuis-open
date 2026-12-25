@@ -3,6 +3,7 @@ export default {
   /** Names of the home screen's widgets (also shown while arranging them). */
   widgets: {
     clock: 'Time and weather',
+    solar: 'Solar panels',
     trains: 'Trains',
     agenda: 'Agenda',
     shopping: 'Shopping list',

@@ -1,0 +1,45 @@
+# Your own version, installable and updatable in Home Assistant.
+#
+# Every change on main is tested and built, and the result goes to the branch
+# `ha-app` with a new version number. Home Assistant follows that branch
+# (repository https://github.com/<you>/thuis-open#ha-app) and offers the update.
+# When a test fails nothing is published. See docs/EIGEN_VERSIE.md.
+name: Eigen versie
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: eigen-versie
+
+jobs:
+  publish:
+    # Not in the original repository: that one publishes images.
+    if: github.repository_owner != 'ThomasGertenbach'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run addon
+      - name: Publish to the branch ha-app
+        run: |
+          version="$(node -p "require('./package.json').version").${{ github.run_number }}"
+          node scripts/build-ha-repo.mjs "$RUNNER_TEMP/ha-app" "$version"
+          cd "$RUNNER_TEMP/ha-app"
+          git init -q -b ha-app
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Thuis Open $version"
+          git push --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ha-app

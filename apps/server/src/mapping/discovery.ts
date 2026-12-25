@@ -72,6 +72,16 @@ function isTrainDeparture(info: EntityInfo): boolean {
   );
 }
 
+/** The Enphase Envoy's sensors for the whole system, by translation key. Its "today" and "last seven days" counters are unreliable. */
+const ENVOY_ROLES: Record<string, EntityRole> = { current_power_production: 'solar_power', lifetime_production: 'solar_energy' };
+
+/** Whether a sensor measures what a solar role needs: power, or an energy counter that only goes up. */
+function fitsSolar(info: EntityInfo, role: EntityRole): boolean {
+  const { device_class, state_class } = info.state?.attributes ?? {};
+  if (role === 'solar_power') return device_class === 'power';
+  return device_class === 'energy' && (state_class === 'total_increasing' || state_class === 'total');
+}
+
 function isShoppingList(info: EntityInfo): boolean {
   return info.domain === 'todo' && (info.entry?.platform === 'shopping_list' || /boodschap|shopping|grocer/i.test(info.name));
 }
@@ -183,6 +193,11 @@ function suggest(infos: EntityInfo[], rooms: readonly RoomCandidate[]): Map<stri
     .sort((a, b) => Number(b.entry?.platform === 'met') - Number(a.entry?.platform === 'met'))[0];
   if (weather) add(weather, 'weather', null);
   for (const info of usable) if (isTrainDeparture(info)) add(info, 'train', null);
+  // Solar panels: only where the integration says for sure which sensor is which; others can be picked by hand.
+  for (const info of usable) {
+    const role = info.entry?.platform === 'enphase_envoy' ? ENVOY_ROLES[info.entry.translation_key ?? ''] : undefined;
+    if (role && fitsSolar(info, role)) add(info, role, null);
+  }
   // Calendars (iCloud, Google, ICS links, holidays): all of them; whether one shows is up to you.
   for (const info of usable) if (info.domain === 'calendar') add(info, 'calendar', null);
   // The shopping list: Home Assistant's own (the Shopping list integration), or a to-do list named so.
@@ -257,9 +272,12 @@ function suggest(infos: EntityInfo[], rooms: readonly RoomCandidate[]): Map<stri
 }
 
 function allowedRoles(info: EntityInfo): EntityRole[] {
-  // A train is only ever an NS route; other sensors needn't offer it.
+  // A train is only ever an NS route, and solar panels need a power or energy sensor; other sensors needn't offer them.
   return ENTITY_ROLES.filter(
-    (role) => ROLE_DOMAINS[role].includes(info.domain) && (role !== 'train' || info.entry?.platform === 'nederlandse_spoorwegen'),
+    (role) =>
+      ROLE_DOMAINS[role].includes(info.domain) &&
+      (role !== 'train' || info.entry?.platform === 'nederlandse_spoorwegen') &&
+      ((role !== 'solar_power' && role !== 'solar_energy') || fitsSolar(info, role)),
   );
 }
 

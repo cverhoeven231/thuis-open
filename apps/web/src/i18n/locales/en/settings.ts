@@ -104,6 +104,8 @@ export default {
     calendar: 'Calendar',
     shopping_list: 'Shopping list',
     automation: 'Rule',
+    solar_power: 'Solar panels: power now',
+    solar_energy: 'Solar panels: total production',
   },
 
   /** Headings of the device list, and other words each group is found by. */

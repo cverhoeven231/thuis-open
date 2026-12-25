@@ -13,6 +13,7 @@ import vacuum from './vacuum';
 import weather from './weather';
 import calendar from './calendar';
 import shopping from './shopping';
+import solar from './solar';
 import trains from './trains';
 import scene from './scene';
 import planner from './planner';
@@ -35,6 +36,7 @@ export const en = {
   weather,
   calendar,
   shopping,
+  solar,
   trains,
   scene,
   planner,

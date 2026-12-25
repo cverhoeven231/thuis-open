@@ -724,6 +724,117 @@ button.month__day:focus-visible {
   padding: 16px 20px 18px 18px;
 }
 
+/* --- solar panels ------------------------------------------------------------ */
+
+.solar__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+}
+
+.solar__now {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.solar__icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: var(--surface-sunken);
+  color: var(--ink-3);
+}
+
+.solar__icon.is-on {
+  background: var(--light-soft);
+  color: var(--light);
+}
+
+.solar__power {
+  display: block;
+  font-family: var(--font-rounded);
+  font-size: 30px;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.solar__label,
+.solar__facts dt {
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.solar__facts {
+  display: flex;
+  gap: 20px;
+  margin: 0;
+}
+
+.solar__facts dd {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.solar__week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.solar__day {
+  text-align: center;
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+.solar__track {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 3px;
+  height: 66px;
+  border-bottom: 1px solid var(--viz-axis);
+}
+
+.solar__bar {
+  width: 100%;
+  max-width: 24px;
+  border-radius: 4px 4px 0 0;
+  background: var(--light);
+  opacity: 0.55;
+}
+
+.solar__day.is-partial .solar__bar {
+  background: repeating-linear-gradient(135deg, var(--light) 0 3px, transparent 3px 6px);
+}
+
+.solar__day.is-today .solar__bar {
+  opacity: 1;
+}
+
+.solar__day.is-today {
+  color: var(--ink);
+  font-weight: 650;
+}
+
+.solar__weekday {
+  display: block;
+  padding-top: 3px;
+}
+
 /* --- trains (NS routes) ----------------------------------------------------- */
 
 .trains__head {
@@ -1530,6 +1641,14 @@ button.month__day:focus-visible {
   .widget-slot .widget--indoor {
     flex-wrap: wrap;
     align-content: center;
+  }
+
+  .widget-slot .solar__top {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .widget-slot .solar__week {
+    display: none;
   }
 
   .widget-slot .train__facts,

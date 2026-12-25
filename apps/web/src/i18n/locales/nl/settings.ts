@@ -106,6 +106,8 @@ const nl: Messages<typeof en> = {
     calendar: 'Agenda',
     shopping_list: 'Boodschappenlijst',
     automation: 'Regel',
+    solar_power: 'Zonnepanelen: vermogen nu',
+    solar_energy: 'Zonnepanelen: totale opbrengst',
   },
 
   deviceGroups: {
