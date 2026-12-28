@@ -11,6 +11,7 @@ import './styles/agenda.css';
 import './styles/scene.css';
 import './styles/planner.css';
 import './styles/setup.css';
+import './styles/hallway.css';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

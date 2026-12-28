@@ -122,6 +122,9 @@ class ThuisSocket {
       case 'plan':
         setState({ plan: msg.plan });
         break;
+      case 'presence':
+        setState({ presence: msg.people });
+        break;
       case 'todo_items':
         applyTodo(msg.entityId, msg.items);
         break;

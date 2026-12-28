@@ -7,6 +7,9 @@ import type {
   HistorySummary,
   InsightStep,
   Mapping,
+  PresencePerson,
+  PresenceSetup,
+  PresenceState,
   RadarFrames,
   RainForecast,
   RemoteStatus,
@@ -67,6 +70,11 @@ async function call<T>(path: string, init?: RequestInit): Promise<T> {
 export const api = {
   discovery: () => call<DiscoveryResult>('api/discovery'),
   saveMapping: (mapping: Mapping) => call<Mapping>('api/mapping', { method: 'PUT', body: JSON.stringify(mapping) }),
+  presence: () => call<PresenceSetup>('api/presence'),
+  savePresence: (people: PresencePerson[]) => call<PresenceSetup>('api/presence', { method: 'PUT', body: JSON.stringify({ people }) }),
+  setPresence: (id: string, home: boolean) =>
+    call<PresenceState[]>(`api/presence/${encodeURIComponent(id)}`, { method: 'POST', body: JSON.stringify({ home }) }),
+  everyoneAway: () => call<PresenceState[]>('api/presence/away', { method: 'POST', body: '{}' }),
   sessions: () => call<DeviceSession[]>('api/sessions'),
   revokeSession: (id: string) => call<unknown>(`api/sessions/${encodeURIComponent(id)}`, { method: 'DELETE' }),
   logout: () => call<unknown>('api/logout', { method: 'POST', body: '{}' }),

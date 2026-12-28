@@ -30,6 +30,7 @@ import { DemoCalendar } from './calendar';
 import { DemoTodo } from './todo';
 import { DEMO_ENERGY, demoStatisticInfo, demoStatistics } from './energy';
 import { DemoSolar } from './solar';
+import { addDemoPerson } from './presence';
 import { DemoTrains } from './trains';
 import { DemoAutomations } from './automations';
 import { DemoWeather, WEATHER_ENTITY_ID } from './weather';
@@ -98,6 +99,7 @@ export class DemoProvider extends EventEmitter<ProviderEvents> implements HomePr
     this.trains = new DemoTrains(this.world);
     this.solar = new DemoSolar(this.world);
     this.calendar = new DemoCalendar(this.world);
+    addDemoPerson(this.world);
     this.todo = new DemoTodo(this.world);
     this.automations = new DemoAutomations(this.world);
     this.vacuum = new DemoVacuum(this.world, (pose) => {

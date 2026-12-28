@@ -19,6 +19,10 @@ export default {
       title: 'Vacuum in 3D',
       description: 'Thuis follows the robot on its own map and lays that over the floor plan, so it moves along in 3D.',
     },
+    hallway: {
+      title: 'Hallway screen',
+      description: 'A small screen by the door that shows who is home. Choose who is on it.',
+    },
     batteries: { title: 'Batteries' },
     data: {
       title: 'Data and backups',
@@ -52,6 +56,7 @@ export default {
     devices: { title: 'Link devices', keywords: 'entities mapping rooms sensors thermostat radiator lights lamps speakers suggestions discover' },
     vacuumRooms: { title: 'Rooms for the vacuum', keywords: 'roborock vacuum robot segments areas room clean' },
     vacuumMap: { title: "Align the robot's map", keywords: 'roborock vacuum position 3d floor plan calibrate rotate move follow' },
+    hallway: { title: 'Who is home', keywords: 'hallway screen presence people person away home raspberry pi touchscreen kiosk door' },
     backups: { title: 'Backups', keywords: 'backup back-up safety sd card raspberry pi google drive onedrive nas restore lost' },
     transfer: { title: 'Copy the plan and devices', keywords: 'move transfer import export file restore migrate new version server json' },
     history: { title: 'History', keywords: 'data trends store collect statistics download export csv' },

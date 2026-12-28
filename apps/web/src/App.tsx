@@ -1,6 +1,8 @@
 import type { SessionInfo } from '@thuis/shared';
 import { useEffect, useState } from 'react';
 import { LoginScreen } from './features/auth/LoginScreen';
+import { HallwayScreen } from './features/hallway/HallwayScreen';
+import { isHallwayView } from './features/hallway/model';
 import { AppShell } from './features/shell/AppShell';
 import { useThemeEffect, useWakeLockEffect } from './lib/environment';
 import { useLangEffect, useT } from './i18n';
@@ -68,5 +70,5 @@ export function App() {
     );
   }
   if (!authed) return <LoginScreen onSuccess={(info) => setState({ session: info })} />;
-  return <AppShell />;
+  return isHallwayView(window.location.search) ? <HallwayScreen /> : <AppShell />;
 }

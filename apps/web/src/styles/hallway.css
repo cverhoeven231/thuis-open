@@ -1,0 +1,204 @@
+/*
+ * The hallway screen (?view=hallway): a 7-inch touch screen read from a few
+ * steps away. Everything scales with the screen through one font size, from
+ * 640×384 (800×480 at 125% zoom) to 1280×720 and up. No blur: it runs on a Pi.
+ */
+
+.hallway {
+  height: 100dvh;
+  overflow: hidden;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 1em;
+  padding: 1.1em 1.3em 1.3em;
+  font-size: clamp(12px, min(2.1vw, 3.5vh), 40px);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.hallway__top {
+  display: flex;
+  align-items: baseline;
+  gap: 0.9em;
+}
+
+.hallway__clock {
+  font-family: var(--font-display);
+  font-size: 3em;
+  font-weight: 650;
+  line-height: 1;
+}
+
+.hallway__date {
+  font-size: 1.25em;
+  color: var(--ink-2);
+}
+
+.hallway__status {
+  margin-left: auto;
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.hallway__people {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 1em;
+  min-height: 0;
+}
+
+.hallway__people > li {
+  min-width: 0;
+  min-height: 0;
+}
+
+.hallway-tile {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.3em;
+  padding: 1.1em 1.3em;
+  border: 0;
+  border-radius: 1.5em;
+  text-align: left;
+  background: var(--surface-solid);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--hairline);
+  transition: transform var(--t-press) var(--ease-out), background-color var(--t-med);
+}
+
+.hallway-tile:active:not(:disabled),
+.hallway__all:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.hallway-tile--home {
+  background: var(--sage-soft);
+}
+
+.hallway-tile--away {
+  background: var(--warn-soft);
+}
+
+.hallway-tile__name {
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 1.75em;
+  font-weight: 650;
+}
+
+.hallway-tile__state {
+  display: flex;
+  align-items: center;
+  gap: 0.3em;
+  font-family: var(--font-display);
+  font-size: 3.1em;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.hallway-tile__state svg {
+  width: 1em;
+  height: 1em;
+  flex: none;
+}
+
+.hallway-tile--home .hallway-tile__state {
+  color: var(--ok);
+}
+
+.hallway-tile--away .hallway-tile__state {
+  color: var(--warn);
+}
+
+/* A longer word than the other two. */
+.hallway-tile--unknown .hallway-tile__state {
+  font-size: 2.4em;
+  color: var(--ink-3);
+}
+
+.hallway-tile__detail {
+  font-size: 1.1em;
+  color: var(--ink-2);
+}
+
+.hallway-tile__detail::first-letter {
+  text-transform: uppercase;
+}
+
+.hallway__all {
+  min-height: max(48px, 3.4em);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6em;
+  border: 0;
+  border-radius: 1.2em;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 1.15em;
+  font-weight: 650;
+  transition: transform var(--t-press) var(--ease-out);
+}
+
+.hallway__all:disabled {
+  background: var(--surface-sunken);
+  color: var(--ink-2);
+}
+
+.hallway__empty {
+  align-self: center;
+  text-align: center;
+  font-size: 1.25em;
+}
+
+/* A portrait screen: people below each other. */
+@media (orientation: portrait) {
+  .hallway {
+    font-size: clamp(12px, min(3.8vw, 2.2vh), 40px);
+  }
+
+  .hallway__top {
+    flex-wrap: wrap;
+  }
+
+  .hallway__people {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Settings → Hallway screen. */
+.hallway-person {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.hallway-open {
+  color: var(--ink);
+}
+
+.hallway-address {
+  padding: 10px 12px;
+  border-radius: 11px;
+  background: var(--surface-sunken);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  user-select: all;
+  -webkit-user-select: all;
+}

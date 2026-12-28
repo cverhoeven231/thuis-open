@@ -17,6 +17,8 @@ const PUBLIC_ROUTES = new Set(['/api/health', '/api/session', '/api/login', '/ap
 export const HOME_ONLY = new Set([
   'GET /api/discovery',
   'PUT /api/mapping',
+  'GET /api/presence',
+  'PUT /api/presence',
   'PUT /api/plan',
   'POST /api/plan/images',
   'PUT /api/vacuum/map',

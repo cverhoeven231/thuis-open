@@ -8,6 +8,7 @@ import type { HassEntity, ServerMessage } from '@thuis/shared';
 import { toCommandError } from '../errors';
 import type { HomeService } from '../home';
 import type { Logger } from '../logger';
+import type { PresenceService } from '../presence/service';
 import { sanitizeEntity } from './sanitize';
 
 export const WS_MAX_PAYLOAD = 16 * 1024;
@@ -68,6 +69,7 @@ export class RelayHub {
     private readonly home: HomeService,
     private readonly logger: Logger,
     options: RelayHubOptions = {},
+    private readonly presence: PresenceService | null = null,
   ) {
     this.opts = {
       batchMs: options.batchMs ?? 50,
@@ -84,6 +86,7 @@ export class RelayHub {
     home.on('todo', (entityId, items) => this.broadcast({ type: 'todo_items', entityId, items }));
     home.on('snapshot', () => this.broadcastSnapshot());
     home.on('plan', (plan) => this.broadcast({ type: 'plan', plan }));
+    presence?.on('change', (people) => this.broadcast({ type: 'presence', people }));
     // Detects iPads that went to sleep without closing the socket.
     this.heartbeat = setInterval(() => this.checkAlive(), this.opts.heartbeatMs);
     this.heartbeat.unref();
@@ -111,6 +114,7 @@ export class RelayHub {
     socket.on('error', (error) => this.logger.debug({ err: error.message }, 'App WebSocket error'));
 
     this.send(client, JSON.stringify({ type: 'snapshot', snapshot: this.home.snapshot() } satisfies ServerMessage));
+    if (this.presence) this.send(client, JSON.stringify({ type: 'presence', people: this.presence.people() } satisfies ServerMessage));
     const pose = this.home.robotPose();
     if (pose) this.send(client, JSON.stringify({ type: 'robot_pose', pose } satisfies ServerMessage));
   }

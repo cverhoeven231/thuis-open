@@ -9,6 +9,7 @@ import { MappingEditor } from './MappingEditor';
 import { RemoteSection } from './RemoteSection';
 import { VacuumMapSection } from './VacuumMapSection';
 import { PlannerSettings } from '../planner/PlannerSettings';
+import { HallwaySettings } from '../hallway/HallwaySettings';
 import {
   AboutSection,
   BatterySection,
@@ -24,6 +25,7 @@ export type GroupId =
   | 'plattegrond'
   | 'apparaten'
   | 'stofzuiger'
+  | 'gangscherm'
   | 'batterijen'
   | 'gegevens'
   | 'verbinding'
@@ -88,6 +90,13 @@ export const GROUP_SECTIONS: Array<{ headingKey: TKey; groups: SettingsGroup[] }
         descriptionKey: 'settings.groups.vacuum.description',
         render: () => <VacuumMapSection />,
       },
+      {
+        id: 'gangscherm',
+        titleKey: 'settings.groups.hallway.title',
+        icon: 'door',
+        descriptionKey: 'settings.groups.hallway.description',
+        render: () => <HallwaySettings />,
+      },
       { id: 'batterijen', titleKey: 'settings.groups.batteries.title', icon: 'battery', render: () => <BatterySection /> },
       {
         id: 'gegevens',
@@ -151,6 +160,7 @@ export const SEARCH_ENTRIES: SearchEntry[] = [
   entry('apparaten', 'apparaten', 'devices'),
   entry('stofzuiger-kamers', 'apparaten', 'vacuumRooms'),
   entry('stofzuiger-kaart', 'stofzuiger', 'vacuumMap'),
+  entry('gangscherm', 'gangscherm', 'hallway'),
   entry('backups', 'gegevens', 'backups'),
   entry('overzetten', 'gegevens', 'transfer'),
   entry('geschiedenis', 'gegevens', 'history'),
