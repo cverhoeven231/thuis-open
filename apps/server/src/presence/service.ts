@@ -102,7 +102,7 @@ export class PresenceService extends EventEmitter<{ change: [people: PresenceSta
   }
 
   people(): PresenceState[] {
-    return this.records.map((r) => ({ id: r.id, name: r.name, home: r.home, source: r.manual || !r.entityId ? 'manual' : 'auto', since: r.since }));
+    return this.records.map((r) => ({ id: r.id, name: r.name, home: r.home, source: !r.entityId ? null : r.manual ? 'manual' : 'auto', since: r.since }));
   }
 
   setup(): PresenceSetup {

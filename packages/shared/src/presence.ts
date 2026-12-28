@@ -17,8 +17,8 @@ export interface PresenceState {
   name: string;
   /** null = not known yet. */
   home: boolean | null;
-  /** 'manual' = set on a screen; 'auto' = follows Home Assistant. */
-  source: 'auto' | 'manual';
+  /** Follows Home Assistant ('auto'), or was set on a screen instead ('manual'); null = always set on a screen. */
+  source: 'auto' | 'manual' | null;
   /** ISO time since when they are home or away; null when not known. */
   since: string | null;
 }

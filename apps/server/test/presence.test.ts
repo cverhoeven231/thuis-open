@@ -76,9 +76,9 @@ describe('who is home', () => {
   });
 
   it('sets people without a phone by hand, and everyone away at once', async () => {
-    expect(person('Kim')).toMatchObject({ home: null, source: 'manual', since: null });
+    expect(person('Kim')).toMatchObject({ home: null, source: null, since: null });
     await service.set(person('Kim').id, true);
-    expect(person('Kim')).toMatchObject({ home: true, source: 'manual' });
+    expect(person('Kim')).toMatchObject({ home: true, source: null });
     await service.everyoneAway();
     expect(service.people().map((p) => p.home)).toEqual([false, false]);
     expect(await service.set('nobody', true)).toBe(false);
@@ -145,7 +145,7 @@ describe('presence API', () => {
     const first = await client.next('presence');
     expect(first.people).toMatchObject([
       { id: 'sam', home: true, source: 'auto' },
-      { id: 'kim', home: null, source: 'manual' },
+      { id: 'kim', home: null, source: null },
     ]);
     const res = await app.inject({ method: 'POST', url: '/api/presence/kim', headers: { cookie }, payload: { home: true } });
     expect(res.json()).toMatchObject([{ id: 'sam' }, { id: 'kim', home: true }]);

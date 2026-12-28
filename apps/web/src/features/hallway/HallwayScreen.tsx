@@ -88,7 +88,9 @@ function PersonTile({ person, now, disabled, onSet }: { person: PresenceState; n
   const t = useT();
   const { name, home } = person;
   const key = home === null ? 'unknown' : home ? 'home' : 'away';
-  const detail = home === null ? t('hallway.tapToSet') : [t(`hallway.${person.source}`), sinceText(person.since, now)].filter(Boolean).join(' · ');
+  // Where it comes from only matters for someone who can change without a tap.
+  const source = person.source && t(`hallway.${person.source}`);
+  const detail = home === null ? t('hallway.tapToSet') : [source, sinceText(person.since, now)].filter(Boolean).join(' · ');
   const label = home === null ? t('hallway.tileUnknown', { name }) : home ? t('hallway.tileHome', { name }) : t('hallway.tileAway', { name });
   return (
     <button type="button" className={`hallway-tile hallway-tile--${key}`} aria-label={label} disabled={disabled} onClick={() => onSet(home !== true)}>

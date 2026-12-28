@@ -19,7 +19,7 @@ export default {
   emptyText: 'Choose who is on it in Thuis: Settings → Hallway screen.',
   settings: {
     people: 'People',
-    peopleText: 'Someone who follows Home Assistant changes by themselves. A tap on the screen overrules that until Home Assistant reports that they came home or left.',
+    peopleText: 'You change who is home by tapping the screen. Someone can also follow a person in Home Assistant and then changes by themselves; a tap goes first until Home Assistant reports that they came home or left.',
     name: 'Name',
     follows: 'Follows',
     byHand: 'By hand only',

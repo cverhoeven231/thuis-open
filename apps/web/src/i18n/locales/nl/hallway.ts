@@ -21,7 +21,7 @@ const nl: Messages<typeof en> = {
   emptyText: 'Kies in Thuis wie erop staan: Instellingen → Gangscherm.',
   settings: {
     people: 'Personen',
-    peopleText: 'Wie Home Assistant volgt, wisselt vanzelf. Een tik op het scherm gaat voor, tot Home Assistant meldt dat diegene thuiskomt of weggaat.',
+    peopleText: 'Je wisselt de status door op het scherm te tikken. Iemand kan ook een persoon uit Home Assistant volgen en wisselt dan vanzelf; een tik gaat voor, tot Home Assistant meldt dat diegene thuiskomt of weggaat.',
     name: 'Naam',
     follows: 'Volgt',
     byHand: 'Alleen met de hand',

@@ -136,6 +136,10 @@
   color: var(--ink-2);
 }
 
+.hallway-tile__detail::first-letter {
+  text-transform: uppercase;
+}
+
 .hallway__all {
   min-height: max(48px, 3.4em);
   display: flex;

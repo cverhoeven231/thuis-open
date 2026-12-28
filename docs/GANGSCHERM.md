@@ -8,11 +8,12 @@ wisselt de status.
 
 *Instellingen → Gangscherm* in Thuis Open:
 
-- **Volgt een persoon uit Home Assistant:** de status wisselt vanzelf, op basis van
-  de Home Assistant-app op de telefoon. Een andere zone, zoals werk, telt als weg.
-  Een tik gaat voor, tot Home Assistant meldt dat diegene thuiskomt of weggaat.
-- **Alleen met de hand:** voor wie de app niet gebruikt. Komt de app er later wel,
-  kies dan hier de persoon.
+- **Alleen met de hand** (standaard): de status wisselt alleen door op het scherm te
+  tikken. Er is geen telefoon bij nodig.
+- **Volgt een persoon uit Home Assistant** (naar keuze): de status wisselt vanzelf,
+  bijvoorbeeld op basis van de Home Assistant-app. Een andere zone, zoals werk, telt
+  als weg. Een tik gaat voor, tot Home Assistant meldt dat diegene thuiskomt of
+  weggaat.
 
 De status staat in Thuis Open zelf (`presence.json` in de datamap). Home Assistant
 ziet een tik op het scherm dus niet, en automatiseringen kunnen er nog niet op
