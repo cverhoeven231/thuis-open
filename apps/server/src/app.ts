@@ -46,6 +46,8 @@ import { CalendarService } from './calendar/service';
 import { calendarRoutes } from './routes/calendar';
 import { EnergyService } from './energy/service';
 import { energyRoutes } from './routes/energy';
+import { PresenceService, presenceFile } from './presence/service';
+import { presenceRoutes } from './routes/presence';
 
 export interface BuildAppOptions {
   config: Config;
@@ -112,7 +114,10 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
     config.spotify ? new SpotifyWebSearch(config.spotify) : provider.mode === 'demo' ? demoSpotifySearch : null,
     new PlanStore(planFile(config.dataDir, provider.mode), logger),
   );
-  const hub = new RelayHub(home, logger, options.hub);
+  // Loaded before Home Assistant connects, so no change of the people it follows is missed.
+  const presence = new PresenceService(provider, presenceFile(config.dataDir, provider.mode), logger);
+  await presence.start();
+  const hub = new RelayHub(home, logger, options.hub, presence);
   sessions.on('revoked', (sessionId) => hub.closeSession(sessionId));
 
   await app.register(fastifyCookie);
@@ -141,6 +146,7 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
     remote,
     calendar,
     energy: new EnergyService(provider),
+    presence,
     limiter: new LoginLimiter(),
   };
   sessionRoutes(app, context);
@@ -154,6 +160,7 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
   remoteRoutes(app, context);
   calendarRoutes(app, context);
   energyRoutes(app, context);
+  presenceRoutes(app, context);
   wsRoutes(app, context);
   await registerStatic(app, config.webDist);
 
@@ -162,6 +169,7 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
     hub.close();
     history.close();
     await home.stop();
+    await presence.stop();
   });
 
   await home.start();

@@ -21,6 +21,7 @@ import trains from './trains';
 import scene from './scene';
 import planner from './planner';
 import setup from './setup';
+import hallway from './hallway';
 
 export const nl: Messages<typeof en> = {
   common,
@@ -44,4 +45,5 @@ export const nl: Messages<typeof en> = {
   scene,
   planner,
   setup,
+  hallway,
 };

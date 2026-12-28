@@ -48,6 +48,7 @@ Op GitHub: open het bestand, klik op het potlood en sla op met *Commit changes*.
 | Standaardvolgorde van het startscherm | `apps/web/src/features/overview/layout.ts` |
 | Plattegrond en apparaten als bestand | `apps/web/src/features/settings/transfer.ts` |
 | Tab Energie | `apps/web/src/features/energy/` |
+| Gangscherm (wie is er thuis) | `apps/web/src/features/hallway/`, uitleg in [GANGSCHERM.md](GANGSCHERM.md) |
 | Zonnepanelen | `apps/web/src/features/solar/` |
 | Uiterlijk van de widgets | `apps/web/src/styles/widgets.css` |
 

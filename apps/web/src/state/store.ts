@@ -7,6 +7,7 @@ import {
   type DeviceInfo,
   type HassEntity,
   type Mapping,
+  type PresenceState,
   type RobotPose,
   type SessionInfo,
   type Snapshot,
@@ -64,6 +65,8 @@ export interface AppState {
   robotPose: RobotPose | null;
   /** Items of the mapped shopping lists, by entity id (absent until Home Assistant sent them). */
   todo: Record<string, TodoItem[]>;
+  /** Who is home (the hallway screen); null until the server sent it. */
+  presence: PresenceState[] | null;
   overlays: Record<string, Overlay>;
   /** entityId → time of the last confirmed command (drives the "confirmed" tick). */
   confirmed: Record<string, number>;
@@ -87,6 +90,7 @@ export const useApp = create<AppState>(() => ({
   serverVersion: null,
   robotPose: null,
   todo: {},
+  presence: null,
   overlays: {},
   confirmed: {},
   toasts: [],

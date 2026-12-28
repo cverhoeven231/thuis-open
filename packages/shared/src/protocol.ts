@@ -9,6 +9,7 @@
 
 import type { HassEntity } from './entities';
 import type { HomePlan, Point } from './plan';
+import type { PresenceState } from './presence';
 import type { RoomId } from './rooms';
 
 // --- Mapping -------------------------------------------------------------------
@@ -780,6 +781,8 @@ export type ServerMessage =
   | { type: 'todo_items'; entityId: string; items: TodoItem[] | null }
   /** The floor plan changed (saved in the plan editor). */
   | { type: 'plan'; plan: HomePlan }
+  /** Who is home (the whole list), after connecting and after every change. */
+  | { type: 'presence'; people: PresenceState[] }
   | { type: 'pong'; t: number }
   | { type: 'error'; error: CommandError };
 

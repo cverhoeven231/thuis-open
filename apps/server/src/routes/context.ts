@@ -9,6 +9,7 @@ import type { WeatherService } from '../weather/service';
 import type { RemoteAccess } from '../remote/tailscale';
 import type { CalendarService } from '../calendar/service';
 import type { EnergyService } from '../energy/service';
+import type { PresenceService } from '../presence/service';
 
 /** Everything route modules need; created once in buildApp. */
 export interface RouteContext {
@@ -23,4 +24,5 @@ export interface RouteContext {
   remote: RemoteAccess;
   calendar: CalendarService;
   energy: EnergyService;
+  presence: PresenceService;
 }

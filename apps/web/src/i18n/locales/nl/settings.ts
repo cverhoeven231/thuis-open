@@ -22,6 +22,10 @@ const nl: Messages<typeof en> = {
       title: 'Stofzuiger in 3D',
       description: 'Thuis volgt de robot op zijn eigen kaart en legt die op de plattegrond, zodat hij in 3D meerijdt.',
     },
+    hallway: {
+      title: 'Gangscherm',
+      description: 'Een klein scherm bij de deur dat toont wie er thuis is. Kies wie erop staan.',
+    },
     batteries: { title: 'Batterijen' },
     data: {
       title: 'Gegevens en back-ups',
@@ -54,6 +58,7 @@ const nl: Messages<typeof en> = {
     devices: { title: 'Apparaten koppelen', keywords: 'entiteiten mapping kamers sensoren radiator thermostaat lampen speakers suggesties ontdekken' },
     vacuumRooms: { title: 'Kamers voor de stofzuiger', keywords: 'roborock vacuum segmenten gebieden kamer schoonmaken' },
     vacuumMap: { title: 'Kaart van de robot uitlijnen', keywords: 'roborock stofzuiger positie 3d plattegrond kalibreren draaien verschuiven volgen' },
+    hallway: { title: 'Wie is er thuis', keywords: 'gang scherm aanwezigheid afwezig personen thuis weg raspberry pi touchscreen kiosk deur' },
     backups: { title: 'Back-ups', keywords: 'backup back-up veiligheid sd kaart raspberry pi google drive onedrive nas herstellen kwijt' },
     transfer: { title: 'Plattegrond en apparaten overzetten', keywords: 'kopie meenemen importeren exporteren bestand terugzetten verhuizen nieuwe versie server json' },
     history: { title: 'Geschiedenis', keywords: 'data gegevens trends opslaan verzamelen statistiek downloaden export csv' },

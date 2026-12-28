@@ -19,6 +19,7 @@ import trains from './trains';
 import scene from './scene';
 import planner from './planner';
 import setup from './setup';
+import hallway from './hallway';
 
 /** Every namespace; add new ones here and in ../nl/index.ts. */
 export const en = {
@@ -43,4 +44,5 @@ export const en = {
   scene,
   planner,
   setup,
+  hallway,
 };
